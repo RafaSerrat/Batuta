@@ -1,0 +1,74 @@
+# Batuta cloud build: a universal Mac installer (Apple Silicon + Intel) and a Windows installer, every time you ask.
+# Runs on GitHub (Actions tab › Build Batuta › Run workflow). The installers appear under the run's "Artifacts".
+# Signing and Apple's notarization switch on by themselves once these secrets exist (Settings › Secrets › Actions):
+#   MAC_CERT_P12 (base64 of the Developer ID .p12), MAC_CERT_PASSWORD, DEV_ID_APP, DEV_ID_INSTALLER,
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD
+name: Build Batuta
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+env:
+  JUCE_TAG: '9.0.4'
+jobs:
+  mac:
+    runs-on: macos-14
+    env:
+      HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: JUCE
+        run: git clone --depth 1 --branch "$JUCE_TAG" https://github.com/juce-framework/JUCE.git third_party/JUCE
+      - name: Build (Apple Silicon + Intel in one)
+        run: |
+          cmake -S . -B build-mac -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DJUCE_DIR="$PWD/third_party/JUCE"
+          cmake --build build-mac --config Release -j 4
+      - name: Engine and timing checks
+        run: |
+          ./build-mac/coretests | tail -1
+          ./build-mac/playertests | tail -1
+      - name: Logic's Audio Unit check (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build-mac/Batuta_artefacts/Release/AU/Batuta.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v aumu Bta1 Btut | tee auval.txt
+          grep -q "AU VALIDATION SUCCEEDED" auval.txt
+      - name: Signing certificate
+        if: env.HAS_CERT == 'true'
+        env:
+          P12: ${{ secrets.MAC_CERT_P12 }}
+          P12_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+        run: |
+          echo "$P12" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain && security default-keychain -s build.keychain && security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+      - name: Installer (.pkg)
+        env:
+          DEV_ID_APP: ${{ secrets.DEV_ID_APP }}
+          DEV_ID_INSTALLER: ${{ secrets.DEV_ID_INSTALLER }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: BUILD=build-mac bash packaging/mac/make_pkg.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: Batuta-Mac, path: dist/*.pkg }
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: JUCE
+        run: git clone --depth 1 --branch "$env:JUCE_TAG" https://github.com/juce-framework/JUCE.git third_party/JUCE
+      - name: Build (64-bit)
+        run: |
+          cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64 -DJUCE_DIR="$PWD/third_party/JUCE"
+          cmake --build build-win --config Release --target Batuta_VST3 Batuta_Standalone -j 4
+      - name: Installer (setup .exe)
+        run: |
+          choco install nsis -y --no-progress
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'project\(Batuta VERSION ([0-9.]+)').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & "C:\Program Files (x86)\NSIS\makensis.exe" "/DVERSION=$v" "/DART=$PWD\build-win\Batuta_artefacts\Release" packaging\win\batuta.nsi
+      - uses: actions/upload-artifact@v4
+        with: { name: Batuta-Windows, path: dist/*.exe }

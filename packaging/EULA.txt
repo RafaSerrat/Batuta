@@ -1,0 +1,43 @@
+BATUTA LICENCE AGREEMENT
+Score Design Lab · Version 1.0 · DRAFT for review, 29 December 2026
+
+Please read this agreement before installing Batuta. By installing or using Batuta you agree to it. If you don't agree, don't install it, and ask for a refund under our refund policy.
+
+1. WHAT YOU GET
+You get a licence to use Batuta, not ownership of the software. Batuta, its code, its ideas library, its images and its sounds belong to Score Design Lab.
+
+2. ONE PERSON, TWO COMPUTERS
+One licence is for one person, on up to 2 computers at a time. You can move it: free one computer in Batuta (song menu > Licence…), then activate another. A company that buys a licence assigns it to one person.
+
+3. THE FREE TRIAL
+The 14-day trial is for trying Batuta before you buy. Each computer gets one trial. When it ends, Batuta asks for a licence key; your pieces are not deleted.
+
+4. YOUR MUSIC IS YOURS
+Music you make with Batuta is yours, for any use, commercial too. No credit is needed. This includes MIDI you export from Batuta and audio you record from it.
+
+5. WHAT YOU MAY NOT DO
+- Share, sell, rent or give away your licence key, or let others use it.
+- Get around the activation or licence checks, or help others do so.
+- Copy, change or take apart Batuta, except where the law allows it regardless of this agreement.
+- Copy Batuta's own files, ideas library or images into another product, or sell them as they are.
+
+6. ACTIVATION AND PRIVACY
+Batuta connects to our licence server to activate, to start a trial, and now and then to check the licence. It sends your licence key, a code made from your computer (not your files or music) and your computer's name, so you can see which computers use your licence. See our privacy policy at scoredesignlab.com/privacy.
+
+7. UPDATES
+Every 1.x update is free for licence holders. We may offer later versions (2.x and on) as paid upgrades.
+
+8. NO WARRANTY
+Batuta is provided as it is. We fix what we can, but we can't promise it works with every computer, DAW or sample library, or that it is free of errors. As far as the law allows, we give no other warranties.
+
+9. LIMIT OF LIABILITY
+As far as the law allows, Score Design Lab is not responsible for indirect or consequential losses, such as lost work, data or income. Our total responsibility is limited to what you paid for your licence. Nothing here limits rights you have under consumer law that can't be limited.
+
+10. ENDING THE LICENCE
+If you break this agreement, your licence can end, and you must uninstall Batuta. If you get a refund, your licence ends and its key stops working.
+
+11. THE WHOLE AGREEMENT
+This agreement, the terms of sale and the refund policy at scoredesignlab.com are the whole agreement between you and us about Batuta. [Governing law and courts: to be added on your lawyer's advice.]
+
+Contact: support@scoredesignlab.com
+© 2026 Score Design Lab
