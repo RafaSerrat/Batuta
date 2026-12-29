@@ -4,6 +4,9 @@
 cmake_minimum_required(VERSION 3.22)
 project(Batuta VERSION 1.85.0 LANGUAGES C CXX)
 add_compile_definitions(BATUTA_VERSION="${PROJECT_VERSION}")   # 1.4.9: shown in both windows
+if(WIN32)
+  add_compile_definitions(_USE_MATH_DEFINES)   # 1.85: M_PI on Windows
+endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
