@@ -1,3 +1,10 @@
+#ifndef BT_NOINLINE
+#if defined(_MSC_VER) && !defined(__clang__)
+#define BT_NOINLINE __declspec(noinline)
+#else
+#define BT_NOINLINE __attribute__((noinline))
+#endif
+#endif
 // The arrangement ideas: more than 125 ways for the orchestra to play your music.
 // Each idea is a set of layers; each layer gives some instruments a role and a
 // figure. Instruments that aren't in any layer rest.
@@ -1763,7 +1770,7 @@ static std::vector<Idea> withOwnShapes(std::vector<Idea> v) {
     }
     return v;
 }
-__attribute__((noinline)) static const std::vector<Idea>& builtInIdeasBuild() {   // 1.82.3: the list itself, built once (about 250 KB of stack: see builtInIdeas, at the end)
+BT_NOINLINE static const std::vector<Idea>& builtInIdeasBuild() {   // 1.82.3: the list itself, built once (about 250 KB of stack: see builtInIdeas, at the end)
     static const std::vector<Idea> ideas = withWindParts(withOwnShapes(withV171(withWritten(withMoving167(withEnsembles116(withModern196(withEnsemble191(withSignature(withPercussionSection(withArps(withAsIs(withExtra(withGenerated({
         // ------------------------------------------------ Film
         I("Film", "Epic ostinato", "Strings drive eighths, brass swells into the downbeats, timpani hit.", {

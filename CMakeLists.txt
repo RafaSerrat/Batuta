@@ -115,10 +115,14 @@ juce_add_plugin(Batuta
 target_sources(Batuta PRIVATE ${BATUTA_UI} ${BATUTA_HOST_MAC} Source/StandaloneApp.cpp)
 target_compile_definitions(Batuta PUBLIC ${BATUTA_HOST_DEFS} JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)   # 1.14: the app asks to save the song before closing
 batuta_finish(Batuta BatutaData)
-if(WIN32)   # 1.73: the C++ runtime inside the plugin and the app (no libc++.dll / libunwind.dll next to them)
+if(WIN32 AND NOT MSVC)   # 1.73: the C++ runtime inside the plugin and the app (MinGW/clang cross builds; MSVC and clang-cl link it statically below) (no libc++.dll / libunwind.dll next to them)
   foreach(t Batuta_VST3 Batuta_Standalone)
     target_link_options(${t} PRIVATE -static)
   endforeach()
+endif()
+
+if(MSVC)   # 1.85: Windows cloud build (Visual Studio, clang-cl): the C++ runtime inside the plugin and the app too
+  set_property(TARGET Batuta Batuta_VST3 Batuta_Standalone PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
 # 1.71.2: Batuta Link is gone: Batuta plays your instruments inside it, and Drag MIDI gives every track

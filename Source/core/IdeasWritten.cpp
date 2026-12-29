@@ -1,3 +1,10 @@
+#ifndef BT_NOINLINE
+#if defined(_MSC_VER) && !defined(__clang__)
+#define BT_NOINLINE __declspec(noinline)
+#else
+#define BT_NOINLINE __attribute__((noinline))
+#endif
+#endif
 // Generated from the hand-written idea recipes (Batuta 1.67+): do not edit here.
 #include "Model.h"
 #include "Music.h"
@@ -17,7 +24,7 @@ const Rate Au = Rate::Auto, q4 = Rate::Quarter, q8 = Rate::Eighth, q8t = Rate::E
 }
 
 int writtenIdeaCount() { return 736; }
-__attribute__((noinline)) static void written0(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written0(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Underscore", "Dialogue bed: warm", "Violas and cellos hold your chord softly, the basses barely there: a warm bed that never steps on a voice.", {
         WL("Bed", "Violas and cellos hold", Role::Pad, Figure::Sustain, Au, {Va, Vc}, 1, 0, Art::Sordino, 0, {}, 0, 0),
         WL("Bass", "Basses, very soft", Role::Bass, Figure::Sustain, Au, {Cb}, 1, 0, Art::Auto, 0, {}, 0, 0)}, 0.15f, 0.3f, {"Underscore", "Drama"}, 1, "", ""));
@@ -110,7 +117,7 @@ __attribute__((noinline)) static void written0(std::vector<Idea>& w) {   // 1.69
         WL("Trombones", "Trombones hold", Role::Pad, Figure::Sustain, Au, {Tb}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Violins", "Violins hold", Role::Pad, Figure::Sustain, Au, {V1, V2}, 2, 0, Art::Auto, 0, {}, 0, 0)}, 0.55f, 0.5f, {"Drama", "Crime"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written1(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written1(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Drama", "Family table", "Clarinet and bassoon turn warmly, the strings hold, the harp rolls each chord: home, warmth, small joys.", {
         WL("Winds", "Clarinet and bassoon, turning", Role::Harmony, Figure::Turns, q8, {Cl, Bn}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Harp", "Harp, up", Role::Harmony, Figure::ArpUp, q8, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -225,7 +232,7 @@ __attribute__((noinline)) static void written1(std::vector<Idea>& w) {   // 1.69
         WL("Horns", "Horns swell", Role::Pad, Figure::Swell, Au, {Hn}, 3, 0, Art::Auto, 0, {}, 0, 0),
         WL("Toms", "Toms, sixteenths", Role::Rhythm, Figure::Ostinato, q16, {Tm}, 2, 0, Art::Auto, 9, {}, 0, 0)}, 0.82f, 0.85f, {"Action", "Crime"}, 4, "", ""));
 }
-__attribute__((noinline)) static void written2(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written2(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Action", "Combat 7/8", "Strings drive in 2+2+3, the brass stabs the accents, toms and bass drum lock with them: uneven, aggressive.", {
         WL("Drive", "Strings, 2+2+3", Role::Harmony, Figure::Pulse, q8, {V2, Va, Vc}, 3, 0, Art::Spiccato, 0, {}, 28, 0),
         WL("Stabs", "Horns and trombones on the accents", Role::Rhythm, Figure::Hits, q8, {Hn, Tb}, 4, 0, Art::Marcato, 0, {}, 0, 0),
@@ -352,7 +359,7 @@ __attribute__((noinline)) static void written2(std::vector<Idea>& w) {   // 1.69
         WL("Bass", "Cellos, basses, tuba", Role::Bass, Figure::Pulse, q8, {Vc, Cb, Tu}, 4, 0, Art::Marcato, 0, {}, 0, 0),
         WL("Drums", "Timpani and toms", Role::Rhythm, Figure::Hits, q8, {Ti, Tm}, 4, 0, Art::Auto, 5, {}, 0, 0)}, 0.95f, 0.9f, {"Trailer", "Fantasy", "Adventure"}, 5, "", ""));
 }
-__attribute__((noinline)) static void written3(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written3(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Percussion", "Trailer drums: war", "Bass drum and toms in heavy eighths, the snare on 2 and 4, the cymbals crash on the bar: war drums for any action.", {
         WL("Toms", "Toms, heavy eighths", Role::Rhythm, Figure::Ostinato, q8, {Tm}, 4, 0, Art::Auto, 22, {}, 0, 0),
         WL("Kick", "Bass drum, on the beat", Role::Rhythm, Figure::Pulse, q4, {Bd}, 4, 0, Art::Auto, 0, {}, 0, 0),
@@ -462,7 +469,7 @@ __attribute__((noinline)) static void written3(std::vector<Idea>& w) {   // 1.69
         WL("Bassoons", "Bassoons hold low", Role::Pad, Figure::Sustain, Au, {Bn}, 1, -1, Art::Auto, 0, {}, 0, 0),
         WL("Hit", "Bass drum", Role::Rhythm, Figure::Hits, Au, {Bd}, 2, 0, Art::Auto, 8, {}, 0, 0)}, 0.4f, 0.5f, {"Horror", "Suspense", "Crime"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written4(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written4(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Horror", "Possession", "Violins and violas tremble in falling thirds, the low brass swell, cellos and basses pulse, the gong rolls: it has taken over.", {
         WL("Falling", "Violins and violas, falling thirds", Role::Harmony, Figure::Cascade, q16, {V1, V2, Va}, 3, 0, Art::Tremolo, 0, {}, 0, 0),
         WL("Brass", "Trombones and tuba swell", Role::Pad, Figure::Swell, Au, {Tb, Tu}, 3, 0, Art::Auto, 0, {}, 0, 0),
@@ -573,7 +580,7 @@ __attribute__((noinline)) static void written4(std::vector<Idea>& w) {   // 1.69
         WL("Synth", "Synth slot swells", Role::Pad, Figure::Swell, Au, {Fr1}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Sustain, Au, {Vc, Cb}, 2, 0, Art::Auto, 0, {}, 0, 0)}, 0.6f, 0.85f, {"Sci-fi", "Fantasy", "Games"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written5(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written5(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Sci-fi", "Artificial mind", "The piano and marimba repeat a falling cell, the violins hold, a quiet synth pulse ticks: a machine thinking.", {
         WL("Piano", "Piano, falling thirds", Role::Harmony, Figure::Cascade, q8, {Pn1}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Marimba", "Marimba, falling thirds", Role::Harmony, Figure::Cascade, q16, {}, 1, 0, Art::Auto, 0, {"marimba"}, 0, 0),
@@ -702,7 +709,7 @@ __attribute__((noinline)) static void written5(std::vector<Idea>& w) {   // 1.69
         WL("Marimba", "Marimba, a cell", Role::Harmony, Figure::ArpPedal, q16, {}, 1, 0, Art::Auto, 0, {"marimba"}, 0, 0),
         WL("Clarinets", "Clarinets hold", Role::Pad, Figure::Sustain, Au, {Cl}, 1, 0, Art::Auto, 0, {}, 0, 0)}, 0.45f, 0.7f, {"Documentary", "Inspirational", "Comedy"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written6(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written6(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Period", "Baroque allegro", "Violins in sixteenth broken chords, the violas and cellos in eighths, the basses on the beat, the harp like a harpsichord: Vivaldi-like energy.", {
         WL("Violins", "Violins, broken chords in sixteenths", Role::Harmony, Figure::Broken, q16, {V1, V2}, 3, 0, Art::Spiccato, 0, {}, 0, 0),
         WL("Eighths", "Violas and cellos, eighths", Role::Harmony, Figure::Pulse, q8, {Va, Vc}, 2, 0, Art::Staccato, 0, {}, 0, 0),
@@ -796,7 +803,7 @@ __attribute__((noinline)) static void written6(std::vector<Idea>& w) {   // 1.69
     w.push_back(WI("Lead", "Lead: low brass unison", "Trombones and tuba play your tune together: menace and weight.", {
         WL("Tune", "Trombones and tuba, your tune", Role::Melody, Figure::Line, Au, {Tb, Tu}, 3, 0, Art::Marcato, 0, {}, 0, 0)}, 0.75f, 0.4f, {"Horror", "War", "Superhero"}, 4, "", ""));
 }
-__attribute__((noinline)) static void written7(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written7(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Lead", "Lead: clarinet and bassoon", "The clarinet sings your tune, the bassoon follows a sixth below: warm wood.", {
         WL("Tune", "Clarinet, your tune", Role::Melody, Figure::Line, Au, {Cl}, 2, 0, Art::Legato, 0, {}, 0, 0),
         WL("Below", "Bassoon, a sixth below", Role::SecondVoice, Figure::Line, Au, {Bn}, 1, 0, Art::Legato, 3, {}, 0, 0)}, 0.35f, 0.35f, {"Comedy", "Animation", "Drama"}, 2, "", ""));
@@ -902,7 +909,7 @@ __attribute__((noinline)) static void written7(std::vector<Idea>& w) {   // 1.69
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q8, {Vc, Cb}, 4, 0, Art::Spiccato, 0, {}, 0, 0),
         WL("Timpani", "Timpani", Role::Rhythm, Figure::Hits, q8, {Ti}, 3, 0, Art::Auto, 5, {}, 0, 0)}, 0.85f, 0.85f, {"Fantasy", "Adventure", "Games"}, 5, "", ""));
 }
-__attribute__((noinline)) static void written8(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written8(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Sci-fi", "Theme: space opera", "Trumpets and horns carry your tune, the strings tremble, the synth slot drones, the timpani rolls.", {
         WL("Tune", "Trumpets and horns", Role::Melody, Figure::Line, Au, {Tp, Hn}, 4, 0, Art::Marcato, 0, {}, 0, 0),
         WL("Tremolo", "Strings tremolo", Role::Pad, Figure::Tremolo, Au, {V1, V2, Va}, 3, 0, Art::Tremolo, 0, {}, 0, 0),
@@ -1025,7 +1032,7 @@ __attribute__((noinline)) static void written8(std::vector<Idea>& w) {   // 1.69
         WL("Clarinets", "Clarinets, turning", Role::Harmony, Figure::Turns, q8, {Cl}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Violins", "Violins sul tasto", Role::Pad, Figure::Sustain, Au, {V1, V2}, 1, 0, Art::SulTasto, 0, {}, 0, 0)}, 0.35f, 0.55f, {"Mystery", "Suspense", "Crime"}, 2, "", "7/4"));
 }
-__attribute__((noinline)) static void written9(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written9(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Underscore", "Quiet resolve", "Violins II and violas pulse in soft quarters, the cellos hold, the horn holds far away: calm determination.", {
         WL("Pulse", "Violins II and violas, soft quarters", Role::Harmony, Figure::Pulse, q4, {V2, Va}, 1, 0, Art::Portato, 0, {}, 0, 0),
         WL("Cellos", "Cellos and basses", Role::Bass, Figure::Sustain, Au, {Vc, Cb}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -1140,7 +1147,7 @@ __attribute__((noinline)) static void written9(std::vector<Idea>& w) {   // 1.69
         WL("Bass", "Basses pizzicato", Role::Bass, Figure::Pulse, q4, {Cb}, 2, 0, Art::Pizzicato, 0, {}, 0, 0),
         WL("Triangle", "Triangle on 1", Role::Rhythm, Figure::Hits, Au, {}, 1, 0, Art::Auto, 1, {"triangle"}, 0, 0)}, 0.4f, 0.55f, {"Comedy", "Animation", "Period"}, 2, "", "3/4"));
 }
-__attribute__((noinline)) static void written10(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written10(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Comedy", "Oops", "The bassoon and tuba hold a low note, the violins slide in harmonics, the woodblock knocks once: something went wrong.", {
         WL("Low", "Bassoon and tuba hold", Role::Bass, Figure::Sustain, Au, {Bn, Tu}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Slide", "Violins, harmonics", Role::Harmony, Figure::Sighs, q2, {V1, V2}, 1, 0, Art::Harmonics, 0, {}, 0, 0),
@@ -1261,7 +1268,7 @@ __attribute__((noinline)) static void written10(std::vector<Idea>& w) {   // 1.6
         WL("Tremble", "Violins tremolo", Role::Pad, Figure::Tremolo, Au, {V1, V2}, 3, 0, Art::Tremolo, 0, {}, 0, 0),
         WL("Drums", "Bass drum and toms", Role::Rhythm, Figure::Hits, q8, {Bd, Tm}, 4, 0, Art::Auto, 8, {}, 0, 0)}, 0.85f, 0.75f, {"Action", "War", "Horror"}, 5, "", ""));
 }
-__attribute__((noinline)) static void written11(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written11(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Action", "Motorcycle", "Synth slot and cellos drive pedal sixteenths, the violins stab off-beats, the bass drum on every beat: engine roaring.", {
         WL("Drive", "Synth slot and cellos", Role::Harmony, Figure::Ostinato, q16, {Fr1, Vc}, 4, 0, Art::Spiccato, 22, {}, 0, 0),
         WL("Stabs", "Violins, off-beats", Role::Rhythm, Figure::Hits, q8, {V1, V2}, 3, 0, Art::Marcato, 15, {}, 0, 0),
@@ -1382,7 +1389,7 @@ __attribute__((noinline)) static void written11(std::vector<Idea>& w) {   // 1.6
         WL("Pluck", "Violas pizzicato", Role::Harmony, Figure::Pulse, q8, {Va}, 1, 0, Art::Pizzicato, 0, {}, 16, 0),
         WL("Drums", "Toms and tambourine", Role::Rhythm, Figure::Pulse, q8, {Tm}, 2, 0, Art::Auto, 0, {"tambourine"}, 16, 0)}, 0.6f, 0.7f, {"Period", "Fantasy", "Games"}, 3, "", "6/8"));
 }
-__attribute__((noinline)) static void written12(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written12(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Period", "Romantic nocturne", "The piano plays wide broken chords, the violins hold softly, the cellos sing the bass: Chopin at night.", {
         WL("Piano", "Piano, wide broken chords", Role::Harmony, Figure::ArpUpDown, q8, {Pn1}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Violins", "Violins hold", Role::Pad, Figure::Sustain, Au, {V1, V2}, 1, 0, Art::Sordino, 0, {}, 0, 0),
@@ -1507,7 +1514,7 @@ __attribute__((noinline)) static void written12(std::vector<Idea>& w) {   // 1.6
         WL("Bass", "Basses", Role::Bass, Figure::March, q4, {Cb}, 2, 0, Art::Pizzicato, 0, {}, 0, 0),
         WL("Brush", "Snare, brushed", Role::Rhythm, Figure::Pulse, q8, {Sn}, 1, 0, Art::Auto, 4, {}, 0, 0)}, 0.5f, 0.65f, {"Western", "Comedy", "Period"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written13(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written13(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Western", "Lonesome trail", "The harp strums slowly, the horn holds far away, the cellos hold, the shaker ticks like hooves: a lone rider at dusk.", {
         WL("Harp", "Harp, strumming", Role::Harmony, Figure::ArpUp, q8, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Horn", "Horn holds", Role::Pad, Figure::Sustain, Au, {Hn}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -1619,7 +1626,7 @@ __attribute__((noinline)) static void written13(std::vector<Idea>& w) {   // 1.6
     w.push_back(WI("Lead", "Lead: violas and clarinet", "The violas and clarinet share your tune: dark-honey middle voices.", {
         WL("Tune", "Violas and clarinet", Role::Melody, Figure::Line, Au, {Va, Cl}, 2, 0, Art::Legato, 0, {}, 0, 0)}, 0.4f, 0.35f, {"Drama", "Mystery", "Underscore"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written14(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written14(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Lead", "Lead: oboe solo", "The oboe plays your tune alone: plaintive, pastoral.", {
         WL("Tune", "Oboe, your tune", Role::Melody, Figure::Line, Au, {Ob}, 2, 0, Art::Legato, 0, {}, 0, 0)}, 0.3f, 0.3f, {"Drama", "Documentary", "Period"}, 2, "", ""));
     w.push_back(WI("Lead", "Lead: bassoon solo", "The bassoon plays your tune: wry, warm, a little comic.", {
@@ -1700,7 +1707,7 @@ __attribute__((noinline)) static void written14(std::vector<Idea>& w) {   // 1.6
         WL("Glass", "Violas and cellos sul ponticello", Role::Pad, Figure::Sustain, Au, {Va, Vc}, 1, 0, Art::SulPont, 0, {}, 0, 0),
         WL("Tam-tam", "Tam-tam", Role::Rhythm, Figure::Swell, Au, {}, 1, 0, Art::Auto, 0, {"tamtam"}, 0, 0)}, 0.3f, 0.45f, {"Horror", "Mystery", "Fantasy"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written15(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written15(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Horror", "Slasher", "The violins stab high in sixteenths, the cellos and basses pound eighths, the bass drum hits, the trombones blare: no escape.", {
         WL("Stab", "Violins, high sixteenths", Role::Harmony, Figure::Pulse, q16, {V1, V2}, 4, 1, Art::Spiccato, 0, {}, 0, 0),
         WL("Pound", "Cellos and basses", Role::Bass, Figure::Pulse, q8, {Vc, Cb}, 4, 0, Art::Marcato, 0, {}, 0, 0),
@@ -1829,7 +1836,7 @@ __attribute__((noinline)) static void written15(std::vector<Idea>& w) {   // 1.6
         WL("Flute", "Flute, sighs", Role::Harmony, Figure::Sighs, q4, {Fl}, 2, 1, Art::Auto, 0, {}, 0, 0),
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q8, {Vc, Cb}, 3, 0, Art::Spiccato, 0, {}, 0, 0)}, 0.8f, 0.85f, {"Action", "Adventure", "Games"}, 4, "", ""));
 }
-__attribute__((noinline)) static void written16(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written16(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Documentary", "Andes", "The flutes turn over a strummed harp, the pizzicato strings pulse, the shakers rustle, the cellos hold: high mountains, thin air.", {
         WL("Flutes", "Flutes, turning", Role::Harmony, Figure::Turns, q8, {Fl}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Harp", "Harp, strumming", Role::Harmony, Figure::ArpUp, q16, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -1957,7 +1964,7 @@ __attribute__((noinline)) static void written16(std::vector<Idea>& w) {   // 1.6
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q4, {Vc, Cb}, 3, 0, Art::Portato, 0, {}, 0, 0),
         WL("Toms", "Toms", Role::Rhythm, Figure::Hits, q8, {Tm}, 2, 0, Art::Auto, 13, {}, 0, 0)}, 0.7f, 0.75f, {"Inspirational", "Drama", "Documentary"}, 4, "", ""));
 }
-__attribute__((noinline)) static void written17(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written17(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Drama", "Theme: the long road", "The cello plays your tune, the violins and violas move in turns, the harp rolls, the basses hold.", {
         WL("Tune", "Cello, your tune", Role::Melody, Figure::Line, Au, {Vc}, 3, 0, Art::Legato, 0, {}, 0, 0),
         WL("Turns", "Violins and violas, turning", Role::Harmony, Figure::Turns, q8, {V1, V2, Va}, 1, 0, Art::Legato, 0, {}, 0, 0),
@@ -2091,7 +2098,7 @@ __attribute__((noinline)) static void written17(std::vector<Idea>& w) {   // 1.6
         WL("Flutes", "Flutes, turning", Role::Harmony, Figure::Turns, q8, {Fl}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q4, {Vc, Cb}, 2, 0, Art::Pizzicato, 0, {}, 0, 0)}, 0.45f, 0.6f, {"Holiday", "Romance", "Animation"}, 2, "", "3/4"));
 }
-__attribute__((noinline)) static void written18(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written18(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Animation", "Morning in the meadow", "The flutes and clarinets turn, the pizzicato strings bounce lightly, the harp ripples, the triangle rings: bunnies and sunshine.", {
         WL("Winds", "Flutes and clarinets, turning", Role::Harmony, Figure::Turns, q8, {Fl, Cl}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Pizz", "Strings pizzicato", Role::Harmony, Figure::Pulse, q8, {V1, V2, Va}, 1, 0, Art::Pizzicato, 3, {}, 0, 0),
@@ -2200,7 +2207,7 @@ __attribute__((noinline)) static void written18(std::vector<Idea>& w) {   // 1.6
         WL("Clarinet", "Clarinet, your tune", Role::Melody, Figure::Line, Au, {Cl}, 2, 0, Art::Legato, 0, {}, 0, 0),
         WL("Flute", "Flute, an octave up", Role::Melody, Figure::Line, Au, {Fl}, 1, 1, Art::Legato, 0, {}, 0, 0)}, 0.4f, 0.35f, {"Documentary", "Animation", "Romance"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written19(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written19(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Lead", "Lead: strings unison", "All the strings play your tune in octaves: the biggest string melody.", {
         WL("Violins", "Violins, your tune", Role::Melody, Figure::Line, Au, {V1, V2}, 4, 0, Art::Legato, 0, {}, 0, 0),
         WL("Violas", "Violas, an octave below", Role::Melody, Figure::Line, Au, {Va}, 4, -1, Art::Legato, 0, {}, 0, 0),
@@ -2307,7 +2314,7 @@ __attribute__((noinline)) static void written19(std::vector<Idea>& w) {   // 1.6
         WL("Harp", "Harp, up", Role::Harmony, Figure::ArpUp, q16, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Sustain, Au, {Vc, Cb}, 1, 0, Art::Auto, 0, {}, 0, 0)}, 0.35f, 0.5f, {"Drama", "Comedy", "Romance"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written20(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written20(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Drama", "The phone call", "Violins hold a high note, the violas pulse softly, the piano drops a single low note: bad news.", {
         WL("High", "Violins hold", Role::Pad, Figure::Sustain, Au, {V1, V2}, 1, 1, Art::Auto, 0, {}, 0, 0),
         WL("Pulse", "Violas, soft quarters", Role::Harmony, Figure::Pulse, q4, {Va}, 1, 0, Art::Portato, 0, {}, 0, 0),
@@ -2430,7 +2437,7 @@ __attribute__((noinline)) static void written20(std::vector<Idea>& w) {   // 1.6
         WL("Sighs", "Violins, harmonics", Role::Harmony, Figure::Sighs, q2, {V1}, 1, 0, Art::Harmonics, 0, {}, 0, 0),
         WL("Tom", "Low tom", Role::Rhythm, Figure::Hits, q8, {Tm}, 1, 0, Art::Auto, 8, {}, 0, 0)}, 0.25f, 0.4f, {"Horror", "Mystery"}, 1, "", ""));
 }
-__attribute__((noinline)) static void written21(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written21(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Horror", "Basement", "The cellos and basses pulse slowly in the low register, the bassoons hold, the violins hold a high cluster-like note: don't go down there.", {
         WL("Pulse", "Cellos and basses, quarters", Role::Bass, Figure::Pulse, q4, {Vc, Cb}, 2, -1, Art::Portato, 0, {}, 0, 0),
         WL("Bassoons", "Bassoons hold", Role::Pad, Figure::Sustain, Au, {Bn}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -2554,7 +2561,7 @@ __attribute__((noinline)) static void written21(std::vector<Idea>& w) {   // 1.6
         WL("Violas", "Violas, slow turns", Role::Harmony, Figure::Turns, q4, {Va}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Harp", "Harp, a note now and then", Role::Harmony, Figure::ArpRandom, q4, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0)}, 0.15f, 0.35f, {"Underscore", "Mystery", "Drama"}, 1, "", ""));
 }
-__attribute__((noinline)) static void written22(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written22(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Underscore", "Open road", "The strings pulse in quiet eighths, the horn holds, the harp strums softly, the basses hold: miles of highway.", {
         WL("Pulse", "Strings, quiet eighths", Role::Harmony, Figure::Pulse, q8, {V2, Va}, 1, 0, Art::Portato, 0, {}, 0, 0),
         WL("Horn", "Horn holds", Role::Pad, Figure::Sustain, Au, {Hn}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -2673,7 +2680,7 @@ __attribute__((noinline)) static void written22(std::vector<Idea>& w) {   // 1.6
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q8, {Vc, Cb}, 3, 0, Art::Spiccato, 0, {}, 0, 0),
         WL("Toms", "Toms", Role::Rhythm, Figure::Hits, q8, {Tm}, 3, 0, Art::Auto, 13, {}, 0, 0)}, 0.85f, 0.85f, {"Action", "Adventure", "Inspirational"}, 5, "", ""));
 }
-__attribute__((noinline)) static void written23(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written23(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Trailer", "Whisper to roar", "The piano plays one note a bar, the strings swell slowly from nothing, the low brass join, the bass drum hits: the tagline.", {
         WL("Piano", "Piano, one note a bar", Role::Harmony, Figure::Hits, Au, {Pn1}, 2, 0, Art::Auto, 1, {}, 0, 0),
         WL("Strings", "Strings swell", Role::Pad, Figure::Swell, Au, {V1, V2, Va}, 3, 0, Art::Auto, 0, {}, 0, 0),
@@ -2798,7 +2805,7 @@ __attribute__((noinline)) static void written23(std::vector<Idea>& w) {   // 1.6
         WL("Synth", "Synth slot, low", Role::Bass, Figure::Sustain, Au, {Fr1, Cb}, 2, -1, Art::Auto, 0, {}, 0, 0),
         WL("Timpani", "Timpani roll", Role::Rhythm, Figure::Tremolo, Au, {Ti}, 1, 0, Art::Roll, 0, {}, 0, 0)}, 0.5f, 0.6f, {"Sci-fi", "Documentary", "Inspirational"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written24(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written24(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Adventure", "Mountain pass", "The horns hold, the strings pulse in triplets, the harp turns, the timpani echoes: narrow paths, big views.", {
         WL("Horns", "Horns hold", Role::Pad, Figure::Sustain, Au, {Hn}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Pulse", "Strings, triplets", Role::Harmony, Figure::Pulse, q8t, {V2, Va}, 2, 0, Art::Portato, 0, {}, 0, 0),
@@ -2924,7 +2931,7 @@ __attribute__((noinline)) static void written24(std::vector<Idea>& w) {   // 1.6
         WL("Horns", "Horns hold", Role::Pad, Figure::Sustain, Au, {Hn}, 1, -1, Art::Auto, 0, {}, 0, 0),
         WL("Timpani", "Timpani roll, soft", Role::Rhythm, Figure::Tremolo, Au, {Ti}, 1, 0, Art::Roll, 0, {}, 0, 0)}, 0.3f, 0.45f, {"Horror", "Period", "Mystery"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written25(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written25(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Horror", "The chase in the woods", "The strings hammer sixteenths, the low brass blast off-beats, the toms pound, the violins shriek high tremolo: run.", {
         WL("Hammer", "Violas and cellos, sixteenths", Role::Harmony, Figure::Ostinato, q16, {Va, Vc}, 4, 0, Art::Spiccato, 9, {}, 0, 0),
         WL("Blast", "Trombones and tuba, off-beats", Role::Rhythm, Figure::Hits, q8, {Tb, Tu}, 4, 0, Art::Marcato, 15, {}, 0, 0),
@@ -3053,7 +3060,7 @@ __attribute__((noinline)) static void written25(std::vector<Idea>& w) {   // 1.6
         WL("Horns", "Horns hold", Role::Pad, Figure::Sustain, Au, {Hn}, 2, 0, Art::Auto, 0, {}, 0, 0),
         WL("Bass", "Cellos and basses", Role::Bass, Figure::Pulse, q4, {Vc, Cb}, 2, 0, Art::Auto, 0, {}, 0, 0)}, 0.55f, 0.75f, {"Holiday", "Animation", "Comedy"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written26(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written26(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Holiday", "Under the tree", "The glockenspiel and celesta play quick broken chords, the strings pulse lightly, the horns hold warmly, the triangle rings: presents.", {
         WL("Glock", "Glockenspiel, broken chords", Role::Harmony, Figure::Broken, q8, {Gl}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Celesta", "Celesta, broken chords", Role::Harmony, Figure::Broken, q16, {Pn2}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -3172,7 +3179,7 @@ __attribute__((noinline)) static void written26(std::vector<Idea>& w) {   // 1.6
         WL("Toms", "Toms, patter", Role::Rhythm, Figure::Ostinato, q16, {Tm}, 1, 0, Art::Auto, 4, {}, 0, 0),
         WL("Cellos", "Cellos", Role::Bass, Figure::Sustain, Au, {Vc}, 1, 0, Art::Auto, 0, {}, 0, 0)}, 0.4f, 0.7f, {"Documentary", "Adventure", "Animation"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written27(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written27(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Documentary", "Glacier", "The strings hold very long chords, the horns swell slowly, the timpani breathes, the violins hold a high harmonic: ice moving over centuries.", {
         WL("Strings", "Violas and cellos hold", Role::Pad, Figure::Sustain, Au, {Va, Vc}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Horns", "Horns swell", Role::Pad, Figure::Swell, Au, {Hn}, 1, 0, Art::Auto, 0, {}, 0, 0),
@@ -3304,7 +3311,7 @@ __attribute__((noinline)) static void written27(std::vector<Idea>& w) {   // 1.6
         WL("Glass", "Violins sul ponticello", Role::Pad, Figure::Sustain, Au, {V1, V2}, 1, 0, Art::SulPont, 0, {}, 0, 0),
         WL("Anvil", "Anvil", Role::Rhythm, Figure::Hits, Au, {}, 1, 0, Art::Auto, 2, {"anvil"}, 0, 0)}, 0.6f, 0.6f, {"Superhero", "Crime", "Horror"}, 3, "", ""));
 }
-__attribute__((noinline)) static void written28(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written28(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Superhero", "Flight over the city", "The violins wave high through the key, the horns hold, the harp sweeps, the cellos and basses pulse: above the rooftops.", {
         WL("Wave", "Violins, a scale wave", Role::Harmony, Figure::ScaleWave, q16, {V1, V2}, 3, 1, Art::Legato, 0, {}, 0, 0),
         WL("Horns", "Horns hold", Role::Pad, Figure::Sustain, Au, {Hn}, 3, 0, Art::Auto, 0, {}, 0, 0),
@@ -3424,7 +3431,7 @@ __attribute__((noinline)) static void written28(std::vector<Idea>& w) {   // 1.6
         WL("Synth", "Synth slot holds", Role::Pad, Figure::Sustain, Au, {Fr1}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Click", "Woodblock", Role::Rhythm, Figure::Hits, q8, {}, 1, 0, Art::Auto, 9, {"woodblocks"}, 0, 0)}, 0.45f, 0.7f, {"Suspense", "Crime", "Action"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written29(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written29(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Suspense", "Dead air", "The violas hold sul ponticello, the cellos and basses hold low, the timpani rolls almost silently: the radio stops.", {
         WL("Glass", "Violas sul ponticello", Role::Pad, Figure::Sustain, Au, {Va}, 1, 0, Art::SulPont, 0, {}, 0, 0),
         WL("Low", "Cellos and basses", Role::Bass, Figure::Sustain, Au, {Vc, Cb}, 1, -1, Art::Auto, 0, {}, 0, 0),
@@ -3552,7 +3559,7 @@ __attribute__((noinline)) static void written29(std::vector<Idea>& w) {   // 1.6
         WL("Clarinet", "Clarinet, sighs", Role::Harmony, Figure::Sighs, q4, {Cl}, 1, 0, Art::Auto, 0, {}, 0, 0),
         WL("Brush", "Snare, brushed", Role::Rhythm, Figure::Pulse, q8, {Sn}, 1, 0, Art::Auto, 4, {}, 0, 0)}, 0.3f, 0.5f, {"Mystery", "Crime", "Comedy"}, 2, "", ""));
 }
-__attribute__((noinline)) static void written30(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
+BT_NOINLINE static void written30(std::vector<Idea>& w) {   // 1.69.1: small pieces, so the compiler is quick
     w.push_back(WI("Mystery", "Candle in the crypt", "The violas and cellos hold low, the harp falls through the key, the tubular bells toll far away: down the stone steps.", {
         WL("Low", "Violas and cellos", Role::Pad, Figure::Sustain, Au, {Va, Vc}, 1, -1, Art::Auto, 0, {}, 0, 0),
         WL("Harp", "Harp, falling thirds", Role::Harmony, Figure::Cascade, q8, {Hp}, 1, 0, Art::Auto, 0, {}, 0, 0),
