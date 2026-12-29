@@ -6,12 +6,17 @@
 name: Build Batuta
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'all, mac or windows'
+        default: 'all'
   push:
     tags: ['v*']
 env:
   JUCE_TAG: '9.0.4'
 jobs:
   mac:
+    if: github.event.inputs.only != 'windows'
     runs-on: macos-latest
     env:
       HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
@@ -55,6 +60,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: Batuta-Mac, path: dist/*.pkg }
   windows:
+    if: github.event.inputs.only != 'mac'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
