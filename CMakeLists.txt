@@ -8,6 +8,7 @@ if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)   # 1.85: M_PI on Windows
   set(BATUTA_WIN_DEFS JUCE_USE_WEBP=0)        # 1.85: Batuta has no WebP images; JUCE's WebP SSE code trips Visual Studio's clang
 endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")   # 1.85: Windows: the C++ runtime inside the plugin and the app (every library the same)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
@@ -123,10 +124,6 @@ if(WIN32 AND NOT MSVC)   # 1.73: the C++ runtime inside the plugin and the app (
   foreach(t Batuta_VST3 Batuta_Standalone)
     target_link_options(${t} PRIVATE -static)
   endforeach()
-endif()
-
-if(MSVC)   # 1.85: Windows cloud build (Visual Studio, clang-cl): the C++ runtime inside the plugin and the app too
-  set_property(TARGET Batuta Batuta_VST3 Batuta_Standalone PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
 # 1.71.2: Batuta Link is gone: Batuta plays your instruments inside it, and Drag MIDI gives every track
