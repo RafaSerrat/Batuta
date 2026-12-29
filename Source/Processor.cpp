@@ -1,6 +1,6 @@
 #include <thread>
 #include "Processor.h"
-#include "Share.h"
+#include "SongShare.h"
 #include "Transport.h"
 #include "State.h"
 #include "orch/MidiFile.h"

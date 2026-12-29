@@ -7,7 +7,7 @@
 #include <typeinfo>
 // Development tool (Linux): renders every window to a PNG without a DAW, with
 // the song playing (Batuta's own playback), a chord held and some Links alive.
-#include "../Source/Share.h"
+#include "../Source/SongShare.h"
 #include "../Source/Transport.h"
 #include "../Source/Editor.h"
 namespace palette { bool save(const std::vector<bt::PaletteEntry>&); std::vector<bt::PaletteEntry> load(); }
