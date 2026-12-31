@@ -633,6 +633,27 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (std::getenv("BATUTA_MAPSHOT")) {   // 1.86: Backstage with the new library maps (Logic Studio Horns on the trumpets, VSL on Violin I and the basses)
+        proc->loadDemo(0);
+        std::unique_ptr<BatutaEditor> ed((BatutaEditor*) proc->createEditor());
+        ed->setSize(BatutaEditor::W, BatutaEditor::H);
+        auto snap = [&] (const juce::String& name) {
+            for (int i = 0; i < 30; ++i) { m.clear(); proc->processBlock(a, m); ed->stepForShot(); }
+            auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 1.0f);
+            juce::File f(outDir + "/" + name + ".png"); f.deleteFile();
+            juce::FileOutputStream os(f); juce::PNGImageFormat().writeImageToStream(img, os);
+        };
+        struct S { int part; const char* id; const char* name; };
+        for (S s : {S{bt::Tp, "apple-studio-horns", "map_studio_horns"}, S{bt::V1, "vsl-synchron", "map_vsl"}, S{bt::Cb, "vsl-synchron-low", "map_vsl_low"}}) {
+            int o = -1; for (int k = 0; k < bt::outputCount(proc->doc()); ++k) if (bt::outputAt(proc->doc(), k).part == s.part) { o = k; break; }
+            if (o < 0) continue;
+            const std::string id = s.id;
+            proc->edit("maps", [id, o] (bt::Doc& d) { bt::outputAt(d, o).mapId = id; });
+            ed->selectedOutput = o; ed->showTab(5); snap(juce::String(s.name));
+            if (auto* v5 = ed->auditView(5)) { v5->auditSet("bstab", 1); snap(juce::String(s.name) + "_art"); v5->auditSet("bstab", 0); }
+        }
+        return 0;
+    }
     if (const char* ps = std::getenv("BATUTA_PLACESHOT")) {   // 1.9: every place on the stage, a demo playing
         proc->loadDemo(std::atoi(ps));
         if (std::getenv("BATUTA_LONGNAMES")) proc->edit("long names", [] (bt::Doc& d) { for (auto& sec : d.plan.sections) sec.name += " (inverted)"; });   // 1.47: names over the bar numbers

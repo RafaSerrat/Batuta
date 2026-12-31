@@ -699,7 +699,7 @@ std::vector<ArtMap> presetMaps() {
     m.push_back(ks("apple-studio-horns", "Apple", "Logic Studio Horns", "Studio Horns (sections and lead instruments)",
                    {{Art::Sustain, 24}, {Art::Legato, 24}, {Art::Staccato, 29}, {Art::Spiccato, 29}, {Art::Staccatissimo, 29}, {Art::Marcato, 28},
                     {Art::Swell, 26}, {Art::Fall, 33}, {Art::Trill, 38}, {Art::TrillWhole, 38}},
-                   "Logic's Studio Horns: sustain, D expressive medium (swell), E expressive short (accented), F staccato, A fall, D an octave up shake or trill. Turn on MIDI Remote in the Articulation settings if a switch doesn't respond."));
+                   "Logic's Studio Horns: C0 sustain, D0 expressive medium (swell), E0 expressive short (accent), F0 staccato, A0 fall, D1 shake or trill. If a switch doesn't respond, turn on MIDI Remote in Studio Horns' Articulation settings."));
     m.back().checked = "Apple's Logic Pro guide: Studio Horns keyswitch mapping (MIDI 24 to 38).";
     // 1.86: Vienna Symphonic Library, Synchron Player. Articulation key switches start at C1 in VSL's naming (middle C = C4),
     // which is MIDI 24, or C6 (MIDI 84) for double basses, bassoons, contrabassoon and tuba. The order is each preset's own,
