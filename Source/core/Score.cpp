@@ -75,6 +75,13 @@ std::string suggestMap(const std::vector<ArtMap>& maps, const std::string& loade
     }
     if (has("bbc symphony") || has("abbey road one") || has("spitfire audio")) return pick("spitfire-uacc", "a Spitfire plug-in (set its technique switching to UACC in its settings)");   // 1.9.7
     if (has("studio strings") && (has("apple") || has("logic"))) return pick("apple-studio-strings", "Logic Studio Strings");
+    if (has("studio horns") && (has("apple") || has("logic"))) return pick("apple-studio-horns", "Logic Studio Horns");   // 1.86
+    // 1.86: Vienna Symphonic Library (Synchron Player): articulation key switches start at C1 (C6 for low instruments), in each
+    // preset's own order, so this is a starting point to LEARN from; not Vienna Ensemble Pro, which hosts any library
+    if ((has("synchron") || has("vienna symphonic") || word("vsl")) && !has("ensemble pro")) {
+        const bool low = !percOut && (p == Cb || p == Bn || p == Cbn || p == Tu);
+        return pick(low ? "vsl-synchron-low" : "vsl-synchron", low ? "Vienna Synchron Player (a low instrument)" : "Vienna Synchron Player");
+    }
     return {};
 }
 // 1.9.7: a map made from the articulation names a plug-in shows on its own control ("Legato", "Long", "Spiccato"...):
@@ -687,6 +694,25 @@ std::vector<ArtMap> presetMaps() {
                    {{Art::Sustain, 24}, {Art::Legato, 24}, {Art::Tremolo, 25}, {Art::Marcato, 26}, {Art::Spiccato, 29}, {Art::Staccato, 30}, {Art::Pizzicato, 31}, {Art::Trill, 32}},
                    "Logic's Studio Strings: C0 sustain, C#0 tremolo, D0 accented, F0 spiccato, F#0 staccato, G0 pizzicato, G#0 trill."));
     m.back().checked = "Apple's Logic Pro guide: Studio Strings keyswitch mapping.";
+    // 1.86: Logic's own Studio Horns (brass and saxes). Only what sections and lead instruments both have, so it works on either:
+    // the marcato is Expressive Short, the fall is Fall Medium, the trill is Shake (horns) / Trill (saxes)
+    m.push_back(ks("apple-studio-horns", "Apple", "Logic Studio Horns", "Studio Horns (sections and lead instruments)",
+                   {{Art::Sustain, 24}, {Art::Legato, 24}, {Art::Staccato, 29}, {Art::Spiccato, 29}, {Art::Staccatissimo, 29}, {Art::Marcato, 28},
+                    {Art::Swell, 26}, {Art::Fall, 33}, {Art::Trill, 38}, {Art::TrillWhole, 38}},
+                   "Logic's Studio Horns: sustain, D expressive medium (swell), E expressive short (accented), F staccato, A fall, D an octave up shake or trill. Turn on MIDI Remote in the Articulation settings if a switch doesn't respond."));
+    m.back().checked = "Apple's Logic Pro guide: Studio Horns keyswitch mapping (MIDI 24 to 38).";
+    // 1.86: Vienna Symphonic Library, Synchron Player. Articulation key switches start at C1 in VSL's naming (middle C = C4),
+    // which is MIDI 24, or C6 (MIDI 84) for double basses, bassoons, contrabassoon and tuba. The order is each preset's own,
+    // so these are a starting point: LEARN once and save it as your map.
+    {
+        const char* vslNote = "Vienna Synchron Player presets put their articulation key switches from C1 (VSL's names, middle C = C4), or C6 for low instruments, in the order the player shows. Press TEST IT, then LEARN each articulation once and save it as your map.";
+        m.push_back(ks("vsl-synchron", "Vienna Symphonic Library", "Synchron Player", "Any preset (key switches from VSL's C1)",
+                       {{Art::Legato, 24}, {Art::Sustain, 25}, {Art::Staccato, 26}, {Art::Spiccato, 27}, {Art::Marcato, 28}, {Art::Pizzicato, 29}, {Art::Tremolo, 30}, {Art::Trill, 31}}, vslNote));
+        m.back().checked = "VSL's library documents: articulation key switches start at C1 (C6 for low instruments) with middle C = C4.";
+        m.push_back(ks("vsl-synchron-low", "Vienna Symphonic Library", "Synchron Player", "Low instruments (key switches from VSL's C6)",
+                       {{Art::Legato, 84}, {Art::Sustain, 85}, {Art::Staccato, 86}, {Art::Spiccato, 87}, {Art::Marcato, 88}, {Art::Pizzicato, 89}, {Art::Tremolo, 90}, {Art::Trill, 91}}, vslNote));
+        m.back().checked = "VSL's library documents: articulation key switches start at C6 for double basses and bassoons, with middle C = C4.";
+    }
     // generic key switch layouts
     m.push_back(ks("generic-c0", "Any library", "Key switches from C0", "Legato, sustain, staccato, spiccato, marcato, pizzicato, tremolo, trill",
                    {{Art::Legato, 24}, {Art::Sustain, 25}, {Art::Staccato, 26}, {Art::Spiccato, 27}, {Art::Marcato, 28}, {Art::Pizzicato, 29}, {Art::Tremolo, 30}, {Art::Trill, 31}}, "A starting point: use LEARN to match your library."));

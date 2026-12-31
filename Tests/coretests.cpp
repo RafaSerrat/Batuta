@@ -805,6 +805,22 @@ static void checks175() {
     }
 }
 
+static void checks186maps() {
+    using namespace bt;
+    const auto maps = presetMaps();
+    std::string why;
+    const auto* sh = findMap(maps, suggestMap(maps, "Apple | Studio Horns | Trumpet Section", Tp, -1, &why));
+    check(sh && sh->id == "apple-studio-horns" && sh->value[(size_t) Art::Sustain] == 24 && sh->value[(size_t) Art::Staccato] == 29
+          && sh->value[(size_t) Art::Marcato] == 28 && sh->value[(size_t) Art::Fall] == 33 && sh->value[(size_t) Art::Trill] == 38,
+          "1.86 Logic Studio Horns: sustain 24, staccato 29, accented short 28, fall 33, shake/trill 38 (Apple's keyswitch table)");
+    check(suggestMap(maps, "Apple | Studio Strings | Violins", V1, -1) == "apple-studio-strings", "1.86 Logic Studio Strings still found");
+    const auto* vh = findMap(maps, suggestMap(maps, "Synchron Player | VSL | Synchron Strings Pro - Violins I", V1, -1, &why));
+    check(vh && vh->id == "vsl-synchron" && vh->value[(size_t) Art::Legato] == 24, "1.86 Vienna Synchron Player: violins start at VSL's C1 (MIDI 24)");
+    const auto* vl = findMap(maps, suggestMap(maps, "Synchron Player | VSL | Basses", Cb, -1, &why));
+    check(vl && vl->id == "vsl-synchron-low" && vl->value[(size_t) Art::Legato] == 84, "1.86 Vienna Synchron Player: double basses start at VSL's C6 (MIDI 84)");
+    check(suggestMap(maps, "Vienna Ensemble Pro | VSL", V1, -1) != "vsl-synchron", "1.86 Vienna Ensemble Pro (hosts any library) is not taken for the Synchron Player");
+    check(suggestMap(maps, "Cinematic Studio Strings | Kontakt", V1, -1) == "css-strings", "1.86 other libraries unchanged (Cinematic Studio Strings)");
+}
 static void checks173maps() {
     using namespace bt;
     const auto maps = presetMaps();
@@ -1335,7 +1351,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "1751") { checks1751(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "175") { checks175(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "174") { checks174(); checks174arts(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
-    if (argc > 1 && std::string(argv[1]) == "173") { checks173(); checks173maps(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
+    if (argc > 1 && std::string(argv[1]) == "173") { checks173(); checks173maps(); checks186maps(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "1727") { checks1727(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
     if (argc > 1 && std::string(argv[1]) == "161") { checks161(); std::printf("%d failed\n", failures); return failures ? 1 : 0; }
     Doc d = byPart(defaultDoc());
@@ -3934,7 +3950,7 @@ int main(int argc, char** argv) {
         std::printf("      chords notes %d, bass %d %d; after a new take: %zu bass notes\n", chordsN, bass.size() > 0 ? bass[0] : -1, bass.size() > 1 ? bass[1] : -1, bass2.size());
         check(chordsN == 6 && bass == std::vector<int> {38, 43} && bass2 == std::vector<int> {36, 41}, "1.59 recorded chords keep their notes; Batuta writes the bass an octave down on its own line (and again for a new take)");
     }
-    checks161(); checks1727(); checks173(); checks173maps(); checks174(); checks174arts(); checks175(); checks1751(); checks176(); checks177(); checks1771(); checks178(); checks179(); checks180(); checks181(); checks182();
+    checks161(); checks1727(); checks173(); checks173maps(); checks186maps(); checks174(); checks174arts(); checks175(); checks1751(); checks176(); checks177(); checks1771(); checks178(); checks179(); checks180(); checks181(); checks182();
     checks172();
     checks1721();
     checks1723();
