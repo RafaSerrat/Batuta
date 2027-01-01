@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds Batuta 1.86.0 and installs them for your DAW (Logic Pro, Ableton Live, Cubase…) (Audio Units, VST3) and as an app.
+# Builds Batuta 1.86.1 and installs them for your DAW (Logic Pro, Ableton Live, Cubase…) (Audio Units, VST3) and as an app.
 #   1. Quit your DAW (Logic Pro, Ableton Live, Cubase…).
-#   2. Open Terminal and paste:   cd ~/Documents/Batuta-1.86.0 && bash build_mac.sh
+#   2. Open Terminal and paste:   cd ~/Documents/Batuta-1.86.1 && bash build_mac.sh
 # If the first Batuta preview is still in Documents or Downloads, its JUCE copy is
 # reused (a few minutes). Otherwise JUCE is downloaded first (10 to 20 minutes).
 set -euo pipefail
@@ -42,7 +42,7 @@ if [ ! -e third_party/JUCE ]; then
 fi
 
 # --- build -----------------------------------------------------------------------
-say "Building Batuta 1.86.0 for this Mac"
+say "Building Batuta 1.86.1 for this Mac"
 FREE_GB=$(df -g . | awk 'NR==2 {print $4}')
 if [ "${FREE_GB:-0}" -lt 3 ]; then
   echo "Only ${FREE_GB} GB free on this Mac. The build needs about 3 GB. Free some space, then run this again."
@@ -110,7 +110,7 @@ fi
 
 cat <<'DONE'
 
-Done. Batuta 1.86.0 is installed, for every DAW (Audio Unit and VST3) and as an app.
+Done. Batuta 1.86.1 is installed, for every DAW (Audio Unit and VST3) and as an app.
   In your DAW:  Batuta is under Score Design Lab (like Synthfonia). Put it on an instrument track, then load
                 your instruments inside Batuta (Backstage).
                 Batuta's song menu > Set up your DAW has the steps for yours.
