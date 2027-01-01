@@ -63,12 +63,13 @@ jobs:
           }
           exit $fail
       - name: pluginval
-        shell: bash
+        shell: pwsh
         run: |
-          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
-          unzip -q pv.zip
-          set -o pipefail
-          ./pluginval.exe --strictness-level 10 --timeout-ms 900000 --validate build-win/Batuta_artefacts/Release/VST3/Batuta.vst3 2>&1 | tee qa/pluginval-win-vst3.txt
+          Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip -DestinationPath pv -Force
+          $exe = Get-ChildItem pv -Recurse -Filter pluginval.exe | Select-Object -First 1
+          & $exe.FullName --strictness-level 10 --timeout-ms 900000 --validate build-win\Batuta_artefacts\Release\VST3\Batuta.vst3 *>&1 | Tee-Object qa\pluginval-win-vst3.txt
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: QA-Windows, path: qa/ }
