@@ -955,7 +955,7 @@ public:
         for (int b = 0; b < s.bars; ++b) {
             const double a = s.barStart(b); if (!tm.visible(a, a + 0.01)) continue;
             const double v = bpmAt(s, a + 0.01);
-            if (std::abs(v - last) > 0.5) { g.setColour(ink.withAlpha(0.75f)); g.setFont(mono(8.5f)); tDrawText(g, juce::String(v, 0), juce::Rectangle<float>(tm.xOf(a) + 3, T.getY() + 1, 40, 10), juce::Justification::centredLeft); last = v; }
+            if (std::abs(v - last) > 0.5) { g.setColour(ink.withAlpha(0.75f)); g.setFont(mono(8.5f)); tDrawText(g, juce::String(juce::roundToInt(v)), juce::Rectangle<float>(tm.xOf(a) + 3, T.getY() + 1, 40, 10), juce::Justification::centredLeft); last = v; }
         }
         hit(T, [this] { tempoMenuAt(tm.beatAt(mouse.x), {mouse.x, mouse.y, 1, 1}); }, "The tempo: click for a section's tempo, a ritardando or an accelerando into the next section");
     }
@@ -967,7 +967,7 @@ public:
         const double a = d.song.barStart(sec.startBar), z = d.song.barStart(sec.endBar);
         const double now = bpmAt(d.song, a + 0.01);
         juce::PopupMenu m;
-        m.addSectionHeader(s8(sec.name) + U8(" \xc2\xb7 ") + juce::String(now, 0) + " BPM");
+        m.addSectionHeader(s8(sec.name) + U8(" \xc2\xb7 ") + juce::String(juce::roundToInt(now)) + " BPM");
         m.addItem(999, U8("Type this section's own tempo\xe2\x80\xa6"));
         m.addItem(1, "Ritardando into the next section (its last 2 bars)");
         m.addItem(2, "Accelerando into the next section (its last 2 bars)");
@@ -975,7 +975,7 @@ public:
         m.addSeparator();
         m.addItem(6, "Clear every tempo change", !d.song.tempo.empty());
         menu(m, where, [this, a, z, now] (int r) {
-            if (r == 999) { ed.askText("This section's tempo (BPM, 20 to 300)", juce::String(now, 0), [this, a, z] (const juce::String& t) { const double v = t.retainCharacters("0123456789.,").replaceCharacter(',', '.').getDoubleValue(); if (v >= 20 && v <= 300) proc.edit("Section tempo", [a, z, v] (Doc& dd) { setTempoSpan(dd.song, a, z, v); }); }); return; }
+            if (r == 999) { ed.askText("This section's tempo (BPM, 20 to 300)", juce::String(juce::roundToInt(now)), [this, a, z] (const juce::String& t) { const double v = t.retainCharacters("0123456789.,").replaceCharacter(',', '.').getDoubleValue(); if (v >= 20 && v <= 300) proc.edit("Section tempo", [a, z, v] (Doc& dd) { setTempoSpan(dd.song, a, z, v); }); }); return; }
             const double from = std::max(a, z - 2 * proc.doc().song.barLen(proc.doc().song.barAt(z - 0.01)));
             if (r == 1) proc.edit("Ritardando", [from, z, now] (Doc& dd) { addTempoRamp(dd.song, from, z, now * 0.82); });
             if (r == 2) proc.edit("Accelerando", [from, z, now] (Doc& dd) { addTempoRamp(dd.song, from, z, now * 1.15); });

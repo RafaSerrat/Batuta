@@ -52,9 +52,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p qa
-          ./build-win/Release/coretests.exe 2>&1 | tee qa/coretests.txt | tail -1
-          ./build-win/Release/playertests.exe 2>&1 | tee qa/playertests.txt | tail -1
-          ./build-win/Release/launchtests.exe 2>&1 | tee qa/launchtests.txt | tail -1
+          find build-win -name '*tests.exe' | tee qa/exes.txt
+          for t in coretests playertests launchtests; do exe=$(find build-win -name "$t.exe" | head -1); echo "== $t ($exe)"; "$exe" 2>&1 | tee qa/$t.txt | tail -1; done
       - name: pluginval
         shell: bash
         run: |

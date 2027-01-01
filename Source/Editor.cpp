@@ -709,7 +709,7 @@ void Content::paint(juce::Graphics& g) {
         hit(r, [this, r] { ed.songMenu(r); }, "Your song: new, open or import a MIDI file, demo songs, the DAW's tempo map, markers and template. You can also drop a MIDI file on this window.");
         const bool changes = !d.song.tempo.empty();
         const double nowBpm = changes ? bt::bpmAt(d.song, proc.playheadBeat()) : d.song.bpm;   // 1.65: the tempo where you are
-        const juce::String bpmT = juce::String(nowBpm, std::abs(nowBpm - std::round(nowBpm)) < 0.05 ? 0 : 1) + " BPM";
+        const juce::String bpmT = (std::abs(nowBpm - std::round(nowBpm)) < 0.05 ? juce::String(juce::roundToInt(nowBpm)) : juce::String(nowBpm, 1)) + " BPM";   // 1.86: String(x, 0) printed 83.0001
         auto P = juce::Rectangle<float>(194, bY, 260.7f, bH);
         auto bp = juce::Rectangle<float>(195, bY, 67.2f, bH), tw = juce::Rectangle<float>(263.2f, bY, 30.9f, bH), ts = juce::Rectangle<float>(295.1f, bY, 45.6f, bH), kr = juce::Rectangle<float>(341.7f, bY, 112.0f, bH);
         pill(P, false, 17);
@@ -1421,7 +1421,7 @@ void BatutaEditor::timerCallback() {
 #endif
     if (proc.timelineMismatch.exchange(false)) {
         const auto& s = proc.doc().song;
-        toast(U8("Set your DAW to ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" and ") + juce::String(s.bpm, 0) + U8(" BPM (the song's own)") + (s.tempo.empty() && s.meter.empty() ? juce::String() : U8(", or drag its tempo map into your DAW (song menu \xe2\x80\xba Your DAW)")) + U8(" so Batuta's bars line up with the DAW's."), 12);
+        toast(U8("Set your DAW to ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" and ") + juce::String(juce::roundToInt(s.bpm)) + U8(" BPM (the song's own)") + (s.tempo.empty() && s.meter.empty() ? juce::String() : U8(", or drag its tempo map into your DAW (song menu \xe2\x80\xba Your DAW)")) + U8(" so Batuta's bars line up with the DAW's."), 12);
     }
     if (const int cs = proc.crashSeen.exchange(0); cs != 0) {   // the cymbal crash: what it did, so you can set it up
         const int v = proc.crashSeenVel.load();
@@ -1490,6 +1490,7 @@ void BatutaEditor::showMenu(juce::PopupMenu& m, juce::Rectangle<float> where, st
 }
 void BatutaEditor::showMenuAt(juce::PopupMenu& m, juce::Rectangle<int> screen, std::function<void(int)> done) {
     if (audit::on) { if (audit::menuHook) audit::menuHook(m, std::move(done)); return; }
+    if (juce::Desktop::getInstance().getDisplays().displays.isEmpty()) { if (done) done(0); return; }   // 1.86: no screen to show it on (headless checks): never crash
     m.setLookAndFeel(&lnf);
     // inside Batuta's window, next to what you clicked
     m.showMenuAsync(juce::PopupMenu::Options().withTargetScreenArea(screen).withParentComponent(this).withPreferredPopupDirection(juce::PopupMenu::Options::PopupDirection::downwards),
@@ -1907,12 +1908,12 @@ void BatutaEditor::songMenu(juce::Rectangle<float> where) {
         if (r == 10) askText("New song: its name", "New song", [this] (const juce::String& t) {
             proc.newSong(t.trim().toStdString(), true); clearSelection(); showTab(0);
             const auto& s = proc.doc().song;
-            toast(U8("New song: 32 bars of ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" at ") + juce::String(s.bpm, 0) + U8(" BPM, one section. Draw or record your tune and chords in Sketch (set its key in KEY); change the length and add sections in Sections. Cmd+Z goes back."), 12);
+            toast(U8("New song: 32 bars of ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" at ") + juce::String(juce::roundToInt(s.bpm)) + U8(" BPM, one section. Draw or record your tune and chords in Sketch (set its key in KEY); change the length and add sections in Sections. Cmd+Z goes back."), 12);
         });
         if (r >= 100 && r < 100 + (int) demoNames().size()) {
             proc.loadDemo(r - 100); clearSelection();
             const auto& s = proc.doc().song;
-            toast("Demo: " + s8(demoNames()[(size_t) (r - 100)]) + U8(". In your DAW, set ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" and ") + juce::String(s.bpm, 0) + U8(" BPM") + (s.tempo.empty() ? juce::String() : U8(" (or drag its tempo map in: song menu, the DAW)")) + U8(". Cmd+Z goes back to your song."), 9);
+            toast("Demo: " + s8(demoNames()[(size_t) (r - 100)]) + U8(". In your DAW, set ") + juce::String(s.num) + "/" + juce::String(s.den) + U8(" and ") + juce::String(juce::roundToInt(s.bpm)) + U8(" BPM") + (s.tempo.empty() ? juce::String() : U8(" (or drag its tempo map in: song menu, the DAW)")) + U8(". Cmd+Z goes back to your song."), 9);
         }
         if (r == 6) learnTempo();
         if (r == 7) learnMarkersChooser();

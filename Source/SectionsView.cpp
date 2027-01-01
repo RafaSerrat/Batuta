@@ -1977,7 +1977,7 @@ private:
         const double a = d.song.barStart(sec.startBar), z = d.song.barStart(sec.endBar);
         const double now = bpmAt(d.song, a + 0.01);
         juce::PopupMenu m;
-        m.addSectionHeader(s8(sec.name) + U8(" \xc2\xb7 ") + juce::String(now, 0) + " BPM");
+        m.addSectionHeader(s8(sec.name) + U8(" \xc2\xb7 ") + juce::String(juce::roundToInt(now)) + " BPM");
         m.addItem(999, U8("Type this section's own tempo\xe2\x80\xa6"));   // 1.14: any tempo
         m.addItem(1, "Ritardando into the next section (slows over its last 2 bars)", si + 1 < (int) d.plan.sections.size() || true);
         m.addItem(2, "Accelerando into the next section (speeds up over its last 2 bars)");
@@ -1987,7 +1987,7 @@ private:
         m.addItem(5, U8("Save tempo map and markers for your DAW\xe2\x80\xa6"));
         m.addItem(6, "Clear every tempo change", !d.song.tempo.empty());
         menu(m, where, [this, a, z, now] (int r) {
-            if (r == 999) { ed.askText("This section's tempo (BPM, 20 to 300)", juce::String(now, 0), [this, a, z] (const juce::String& t) { const double v = t.retainCharacters("0123456789.,").replaceCharacter(',', '.').getDoubleValue(); if (v < 20 || v > 300) { ed.toast("A tempo between 20 and 300 BPM, please.", 5); return; } proc.edit("Section tempo", [a, z, v] (Doc& dd) { setTempoSpan(dd.song, a, z, v); }); }); return; }
+            if (r == 999) { ed.askText("This section's tempo (BPM, 20 to 300)", juce::String(juce::roundToInt(now)), [this, a, z] (const juce::String& t) { const double v = t.retainCharacters("0123456789.,").replaceCharacter(',', '.').getDoubleValue(); if (v < 20 || v > 300) { ed.toast("A tempo between 20 and 300 BPM, please.", 5); return; } proc.edit("Section tempo", [a, z, v] (Doc& dd) { setTempoSpan(dd.song, a, z, v); }); }); return; }
             if (r >= 980) { const double v = now + (r - 1000); proc.edit("Section tempo", [a, z, v] (Doc& dd) { setTempoSpan(dd.song, a, z, v); }); return; }
             const double from = std::max(a, z - 2 * proc.doc().song.barLen(proc.doc().song.barAt(z - 0.01)));
             if (r == 1) proc.edit("Ritardando", [from, z, now] (Doc& dd) { addTempoRamp(dd.song, from, z, now * 0.82); });
