@@ -1131,6 +1131,11 @@ void BatutaProcessor::timerCallback() {
     if (shared != nullptr) shared->batutaAliveNs.store(batuta::nowNs(), std::memory_order_relaxed);   // 1.4: alive even while Logic doesn't run its track
     sdl::batutaHeartbeat();   // 1.46: Synthfonia follows only a Batuta that is open (not an old song file)
     syncKnobs();
+    {   // 1.86: the copy for DAWs that save from another thread: 2 s after the last change (not on a clock: asking big
+        // instruments for their patch can take a moment, so never while nothing changed)
+        const auto nowMs = juce::Time::getMillisecondCounter();
+        if ((editSerial != stateCacheSerial && nowMs - lastEditMs > 2000) || stateCacheMs == 0) refreshStateCache();
+    }
     refreshSecondTracks();   // 1.71.2: no more second tracks claimed by a Batuta Link
     hostRack.markShared(shared);   // 1.5: the Links of outputs played inside Batuta stay quiet
     {   // 1.65: the DAW stopped after a pass with tempo changes: the song takes them (Sections shows them, Batuta plays them)
@@ -2861,12 +2866,37 @@ std::unique_ptr<juce::XmlElement> BatutaProcessor::stateXml(bool withInstruments
     return x;
 }
 void BatutaProcessor::getStateInformation(juce::MemoryBlock& dest) {
+    // 1.86: the song is only read on the message thread. A DAW asking from another thread (an autosave) gets the
+    // copy made there a moment ago, never a half-changed song (pluginval's "background thread state" crashed here)
+    if (!juce::MessageManager::getInstance()->isThisTheMessageThread()) {
+        const juce::SpinLock::ScopedLockType sl(stateCacheLock);
+        dest = stateCache;
+        return;
+    }
+    syncKnobs();   // 1.86: a knob the DAW set a moment ago is in the song before it's saved
     auto x = stateXml(true);
     stateSavedAt = juce::Time::currentTimeMillis();   // 1.69.15: what the DAW has from now on
     x->setAttribute("savedAt", juce::String(stateSavedAt));
     copyXmlToBinary(*x, dest);
+    { const juce::SpinLock::ScopedLockType sl(stateCacheLock); stateCache = dest; }
+    stateCacheSerial = editSerial; stateCacheMs = juce::Time::getMillisecondCounter();
 }
-void BatutaProcessor::setStateInformation(const void* data, int size) { loadState(data, size); }
+void BatutaProcessor::refreshStateCache() {   // 1.86: on the message thread, after changes
+    auto x = stateXml(true);
+    x->setAttribute("savedAt", juce::String(juce::Time::currentTimeMillis()));
+    juce::MemoryBlock mb; copyXmlToBinary(*x, mb);
+    { const juce::SpinLock::ScopedLockType sl(stateCacheLock); stateCache = std::move(mb); }
+    stateCacheSerial = editSerial; stateCacheMs = juce::Time::getMillisecondCounter();
+}
+void BatutaProcessor::setStateInformation(const void* data, int size) {
+    if (!juce::MessageManager::getInstance()->isThisTheMessageThread()) {   // 1.86: loaded on the message thread, where the song lives
+        auto mb = std::make_shared<juce::MemoryBlock>(data, (size_t) juce::jmax(0, size));
+        { const juce::SpinLock::ScopedLockType sl(stateCacheLock); stateCache = *mb; }
+        juce::MessageManager::callAsync([this, mb, alive = juce::WeakReference<BatutaProcessor>(this)] { if (alive != nullptr) loadState(mb->getData(), (int) mb->getSize()); });
+        return;
+    }
+    loadState(data, size);
+}
 bool BatutaProcessor::loadState(const void* data, int size) {
     auto x = getXmlFromBinary(data, size);
     if (x == nullptr || !x->hasTagName("Batuta")) return false;
@@ -2876,12 +2906,14 @@ bool BatutaProcessor::loadState(const void* data, int size) {
     if (auto* mx = x->getChildByName("YourMaps")) for (auto* m : mx->getChildIterator()) { ArtMap am = state::mapFromXml(*m); am.mine = true; am.builtIn = false; docMaps.push_back(am); }
     reloadMaps();
 
+    for (auto& kb : knobs) if (kb.p != nullptr) kb.last = kb.p->getValue();   // 1.86: knobs the DAW moved before this song arrived don't overwrite it
     d = nd;
     undoStack.clear(); redoStack.clear();
     if (x->hasAttribute("recId")) recId = x->getStringAttribute("recId");   // 1.69.15
     stateSavedAt = x->getStringAttribute("savedAt", "0").getLargeIntValue();
     recSerial = editSerial;
     changed();
+    syncKnobs();   // 1.86: the DAW's knobs show the loaded song at once
     if (x->getChildByName("Hosted") == nullptr && x->getBoolAttribute("recCopy", false)) return true;   // 1.69.15: a copy without them keeps the instruments loaded now
     {   // 1.5: the instruments inside Batuta (they open on the message thread)
         std::shared_ptr<juce::XmlElement> hx; if (auto* h = x->getChildByName("Hosted")) hx = std::make_shared<juce::XmlElement>(*h);

@@ -268,6 +268,9 @@ private:
     juce::uint32 lastEditMs = 0;
     // 1.69.15: the safety net
     juce::String recId = juce::Uuid().toString();
+    // 1.86: the song for a DAW that asks from another thread (autosave, pluginval): a copy made on the message thread
+    juce::SpinLock stateCacheLock; juce::MemoryBlock stateCache; uint64_t stateCacheSerial = ~(uint64_t) 0; juce::uint32 stateCacheMs = 0;
+    void refreshStateCache();
     juce::int64 stateSavedAt = 0;                 // when the DAW last asked for the song (0: never, a new Batuta)
     uint64_t recSerial = 0;                       // the edit last copied
     std::shared_ptr<std::atomic<int>> recFails = std::make_shared<std::atomic<int>>(0);   // 1.84.1: copies that couldn't be written, in a row
@@ -455,5 +458,6 @@ private:
     void renderClick(juce::AudioBuffer<float>&, int n);
     bool auditionOn = false, auditionLoop = false; double auditionFrom = 0, auditionTo = 0;
 
+    JUCE_DECLARE_WEAK_REFERENCEABLE(BatutaProcessor)   // 1.86: a song arriving from another thread loads later, only if Batuta is still open
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(BatutaProcessor)
 };
