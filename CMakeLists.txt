@@ -26,6 +26,9 @@ set_target_properties(batutacore PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(coretests Tests/coretests.cpp)
 target_link_libraries(coretests batutacore)
+if(MSVC)
+  target_link_options(coretests PRIVATE /STACK:33554432)   # 1.86: the test's main() keeps thousands of checks' data on the stack; Windows gives 1 MB by default
+endif()
 add_executable(launchtests Tests/launchtests.cpp)   # 1.16: thousands of combinations
 target_link_libraries(launchtests batutacore)
 add_executable(playertests Tests/playertests.cpp)

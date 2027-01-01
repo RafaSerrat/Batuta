@@ -3188,10 +3188,10 @@ int main(int argc, char** argv) {
         }
         {   // the instruments that sound are chosen first
             Doc q = pd; q.avail.assign((size_t) outputCount(q), 1);
-            for (size_t k = 0; k < cat.size(); ++k) q.avail[(size_t) percOutput(q, (int) k)] = 0;
+            for (size_t k = 0; k < cat.size(); ++k) if (percOutput(q, (int) k) >= 0) q.avail[(size_t) percOutput(q, (int) k)] = 0;   // 1.86: -1 is "not switched on" (ASan)
             const int tri = [&] { for (size_t k = 0; k < cat.size(); ++k) if (std::string(cat[k].id) == "triangle") return (int) k; return 0; }();
             const int sh = [&] { for (size_t k = 0; k < cat.size(); ++k) if (std::string(cat[k].id) == "shakers") return (int) k; return 0; }();
-            q.avail[(size_t) percOutput(q, tri)] = 1; q.avail[(size_t) percOutput(q, sh)] = 1;
+            for (int k : {tri, sh}) if (percOutput(q, k) >= 0) q.avail[(size_t) percOutput(q, k)] = 1;
             auto QA = arrangeDoc(q);
             check(!QA.perc[(size_t) tri].empty() || !QA.perc[(size_t) sh].empty(), "1.4 with only a triangle and shakers, Batuta writes for them");
         }
@@ -3349,7 +3349,7 @@ int main(int argc, char** argv) {
             const int og = outputOfPart(d, Gl);
             auto count = [&] (const Doc& dd) { int n = 0; for (auto& e : scoreFor(dd, A, og, maps).events) n += e.kind == (uint8_t) EvKind::Note; return n; };
             const int before = count(d);
-            d.avail.assign((size_t) outputCount(d), 1); d.avail[(size_t) percOutput(d, mar)] = 0;   // the marimba has no library, the glockenspiel has one
+            d.avail.assign((size_t) outputCount(d), 1); if (percOutput(d, mar) >= 0) d.avail[(size_t) percOutput(d, mar)] = 0;   // the marimba has no library, the glockenspiel has one
             const int after = count(d);
             std::printf("      %s: marimba %zu notes; glockenspiel plays %d notes, %d with the marimba standing in\n", idm >= 0 ? builtInIdeas()[(size_t) idm].name.c_str() : "?", A.perc[(size_t) mar].size(), before, after);
             check(idm >= 0 && !A.perc[(size_t) mar].empty() && after >= before + (int) A.perc[(size_t) mar].size() / 2, "1.9.2 a marimba with no library in Logic plays on the glockenspiel");
