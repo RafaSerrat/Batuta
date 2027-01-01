@@ -1,0 +1,67 @@
+# Batuta quality checks: every test suite plus pluginval (the plugin industry's stress test) on Mac and Windows.
+# Run from the Actions tab › QA Batuta › Run workflow. Nothing is packaged or published; logs come back as artifacts.
+name: QA Batuta
+on:
+  workflow_dispatch:
+env:
+  JUCE_TAG: '9.0.4'
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JUCE
+        run: git clone --depth 1 --branch "$JUCE_TAG" https://github.com/juce-framework/JUCE.git third_party/JUCE
+      - name: Build
+        run: |
+          cmake -S . -B build-mac -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DJUCE_DIR="$PWD/third_party/JUCE"
+          cmake --build build-mac --config Release -j 4
+      - name: Test suites
+        run: |
+          set -o pipefail
+          mkdir -p qa
+          ./build-mac/coretests 2>&1 | tee qa/coretests.txt | tail -1
+          ./build-mac/playertests 2>&1 | tee qa/playertests.txt | tail -1
+          ./build-mac/launchtests 2>&1 | tee qa/launchtests.txt | tail -1
+      - name: pluginval
+        run: |
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          PV=./pluginval.app/Contents/MacOS/pluginval
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build-mac/Batuta_artefacts/Release/AU/Batuta.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          set -o pipefail
+          $PV --strictness-level 10 --timeout-ms 900000 --validate build-mac/Batuta_artefacts/Release/VST3/Batuta.vst3 2>&1 | tee qa/pluginval-mac-vst3.txt
+          $PV --strictness-level 10 --timeout-ms 900000 --validate ~/Library/Audio/Plug-Ins/Components/Batuta.component 2>&1 | tee qa/pluginval-mac-au.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: QA-Mac, path: qa/ }
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: JUCE
+        run: git clone --depth 1 --branch "$env:JUCE_TAG" https://github.com/juce-framework/JUCE.git third_party/JUCE
+      - name: Build
+        run: |
+          cmake -S . -B build-win -G "Visual Studio 17 2022" -A x64 -T ClangCL -DJUCE_DIR="$PWD/third_party/JUCE"
+          cmake --build build-win --config Release --target Batuta_VST3 coretests playertests launchtests -j 4
+      - name: Test suites
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p qa
+          ./build-win/Release/coretests.exe 2>&1 | tee qa/coretests.txt | tail -1
+          ./build-win/Release/playertests.exe 2>&1 | tee qa/playertests.txt | tail -1
+          ./build-win/Release/launchtests.exe 2>&1 | tee qa/launchtests.txt | tail -1
+      - name: pluginval
+        shell: bash
+        run: |
+          curl -fsSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          unzip -q pv.zip
+          set -o pipefail
+          ./pluginval.exe --strictness-level 10 --timeout-ms 900000 --validate build-win/Batuta_artefacts/Release/VST3/Batuta.vst3 2>&1 | tee qa/pluginval-win-vst3.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: QA-Windows, path: qa/ }

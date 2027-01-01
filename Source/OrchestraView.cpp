@@ -79,7 +79,12 @@ public:
                 const auto a0 = ed.hallPoint(pr.getX(), pr.getY()).translated(0, -(float) BatutaEditor::Top), a1 = ed.hallPoint(pr.getRight(), pr.getBottom()).translated(0, -(float) BatutaEditor::Top);
                 hit(juce::Rectangle<float>(a0, a1), [this] { ed.closePlayerCard(); ed.showTab(0); }, "The conductor's stand: the Podium");
             }
-            if (ed.stageSkin == 1) paintLogoLights(g, si, k);   // 1.30: the logo stage: stage lights on the seats
+#if BATUTA_SHOTBUILD
+            static const bool shotNoLights = std::getenv("BATUTA_NOLIGHTS") != nullptr;   // screenshots only: the hall without any player lights
+#else
+            constexpr bool shotNoLights = false;
+#endif
+            if (ed.stageSkin == 1 && !shotNoLights) paintLogoLights(g, si, k);   // 1.30: the logo stage: stage lights on the seats
             // each player who sounds glows in the colour of its job; silent ones stay dark
             for (int p = 0; p < kParts; ++p) {
                 const Role r = (size_t) si < A.cells.size() ? A.cells[(size_t) si][(size_t) p].role : Role::Rest;
@@ -87,9 +92,9 @@ public:
                 if (lv > 0.1f) ++playingNow;
                 const auto at = pinV(p);
                 const bool plays = r != Role::Rest && d.plan.partOn[(size_t) p];
-                if (ed.stageSkin != 1 && (plays || lv > 0.05f)) paintPhotoLight(g, p, plays ? r : Role::Harmony, lv, k);   // 1.34
+                if (!shotNoLights && ed.stageSkin != 1 && (plays || lv > 0.05f)) paintPhotoLight(g, p, plays ? r : Role::Harmony, lv, k);   // 1.34
                 if (p == sel) {
-                    if (ed.stageSkin != 1) paintPickedPool(g, p, k);   // (the logo stage rings its seats in paintLogoLights)   // 1.35: the picked player stands in a warm gold light on the floor
+                    if (ed.stageSkin != 1 && !shotNoLights) paintPickedPool(g, p, k);   // (the logo stage rings its seats in paintLogoLights)   // 1.35: the picked player stands in a warm gold light on the floor
                 }
                 if (ed.stageSkin == 1) hit(juce::Rectangle<float>(34, 34).withCentre(at), [this, p] { ed.selectedPart = p; ed.openPlayerCard(p); }, juce::String(part(p).name) + ": click for its card");
             }

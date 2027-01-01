@@ -132,7 +132,7 @@ endif()
 if(UNIX AND NOT APPLE)
   juce_add_console_app(BatutaShot PRODUCT_NAME "BatutaShot")
   target_sources(BatutaShot PRIVATE Tools/shot.cpp ${BATUTA_UI})
-  target_compile_definitions(BatutaShot PRIVATE ${COMMON_DEFS} JucePlugin_Name="Batuta" JucePlugin_IsSynth=1
+  target_compile_definitions(BatutaShot PRIVATE ${COMMON_DEFS} BATUTA_SHOTBUILD=1 JucePlugin_Name="Batuta" JucePlugin_IsSynth=1
     JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=1 JucePlugin_IsMidiEffect=0 BATUTA_SHOT=1 JUCE_MODAL_LOOPS_PERMITTED=1 ${BATUTA_HOST_DEFS})
   target_include_directories(BatutaShot PRIVATE Source ${BATUTA_EXTRA_INCLUDE})
   target_link_libraries(BatutaShot PRIVATE BatutaData batutacore juce::juce_audio_utils juce::juce_cryptography PUBLIC juce::juce_recommended_config_flags)
