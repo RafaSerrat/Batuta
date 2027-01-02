@@ -500,6 +500,32 @@ int main(int argc, char** argv) {
         std::printf("%s\n", ok ? "CONVERT OK" : "CONVERT FAILED");
         return 0;
     }
+    if (const char* rf = std::getenv("BATUTA_REPORTDUMP")) {   // 1.86.2: a report's song, what each instrument does (for bug reports)
+        const auto text = juce::File(rf).loadFileAsString(); const int a0 = text.indexOf("THE DOCUMENT"), a1 = text.indexOf("\nREPLAY ");
+        auto xml = juce::XmlDocument::parse(text.substring(text.indexOf(a0, "\n") + 1, a1)); bt::Doc d;
+        if (!(xml && state::docFromXml(*xml, d))) { std::printf("no document\n"); return 1; }
+        if (const char* de = std::getenv("BATUTA_DROPEDITS")) { const int pp = std::atoi(de); d.plan.edits.erase(std::remove_if(d.plan.edits.begin(), d.plan.edits.end(), [&] (const bt::BarEdit& e) { return e.part == pp; }), d.plan.edits.end()); }
+        if (const char* to = std::getenv("BATUTA_TAKEOVER")) {   // "section,idea,job": the idea replaces it, as the card's Replace does
+            int s0 = 0, id = 0, jb = 1; std::sscanf(to, "%d,%d,%d", &s0, &id, &jb);
+            if (s0 >= 0 && s0 < (int) d.plan.sections.size()) { if (jb == 2) d.plan.sections[(size_t) s0].lead = id; else d.plan.sections[(size_t) s0].idea = id; }
+            bt::ideaTakesOver(d.plan, s0, id, jb);
+        }
+        const auto A = bt::arrangeDoc(d);
+        for (size_t si = 0; si < d.plan.sections.size(); ++si) {
+            const auto& sc = d.plan.sections[si];
+            std::printf("SECTION %zu %s idea %d lead %d perc %d bars %d-%d\n", si, sc.name.c_str(), sc.idea, sc.lead, sc.perc, sc.startBar, sc.endBar);
+            const double b0 = d.song.barStart(sc.startBar), b1 = d.song.barStart(std::min(sc.endBar, d.song.bars));
+            for (int p = 0; p < bt::kParts; ++p) {
+                int n = 0; for (auto& x : A.parts[(size_t) p]) if (x.start >= b0 && x.start < b1) ++n;
+                const auto& c = sc.cells[(size_t) p]; const auto& ci = A.cells.size() > si ? A.cells[si][(size_t) p] : bt::CellInfo {};
+                if (n == 0 && c.role == bt::Role::Auto && ci.role == bt::Role::Rest) continue;
+                const auto rc = bt::resolveCell(d.plan, d.song, (int) si, p, (bt::Colour) d.plan.colour); const auto scs = bt::sectionCells(d.song, d.plan, (int) si)[(size_t) p];
+                if (std::getenv("BATUTA_DUMPPART") && std::string(bt::part(p).name) == std::getenv("BATUTA_DUMPPART")) for (auto& x : A.parts[(size_t) p]) if (x.start >= b0 && x.start < b1) std::printf("      note %.3f len %.3f pitch %d vel %d%s\n", x.start, x.len, x.pitch, x.vel, x.fromSketch ? " sketch" : "");
+                std::printf("  %-16s on=%d cell=%-10s group=%d resolveCell=%-10s sectionCells=%-10s(%s) arranged=%-10s notes=%d\n", bt::part(p).name, (int) d.plan.partOn[(size_t) p], bt::roleName(c.role), c.group, bt::roleName(rc.role), bt::roleName(scs.role), scs.layer.c_str(), bt::roleName(ci.role), n);
+            }
+        }
+        return 0;
+    }
     if (const char* rf = std::getenv("BATUTA_DOCSHOT")) {   // 1.69.4: a report's song, on screen as you see it: the Console, Sections, a close-up
         const auto text = juce::File(rf).loadFileAsString(); const int a0 = text.indexOf("THE DOCUMENT"), a1 = text.indexOf("\nREPLAY ");
         auto xml = juce::XmlDocument::parse(text.substring(text.indexOf(a0, "\n") + 1, a1)); bt::Doc loaded;

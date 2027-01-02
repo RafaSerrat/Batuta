@@ -673,6 +673,17 @@ static Arrangement arrangeDocOnce(const Doc& d0, Colour c) {
             v.erase(std::remove_if(v.begin(), v.end(), [&] (const PNote& n) { return n.start >= t0 - 1e-6 && n.start < t1 - 1e-6; }), v.end());
         }
     }
+    for (int si = 0; si < (int) d0.plan.sections.size(); ++si) {   // 1.86.2: the ensemble you chose for a section is who plays there: an
+        // instrument outside it rests, its sent lines and close-up bars included (your report of 11:18: a Woodwind quintet kept strings)
+        const auto& sec = d0.plan.sections[(size_t) si];
+        if (sec.ensembleSec == -2) continue;
+        const double t0 = d.song.barStart(sec.startBar), t1 = d.song.barStart(sec.endBar);
+        for (int p = 0; p < kParts; ++p) {
+            if (sec.partOnSec[(size_t) p]) continue;
+            auto& v = A.parts[(size_t) p];
+            v.erase(std::remove_if(v.begin(), v.end(), [&] (const PNote& n) { return n.start >= t0 - 1e-6 && n.start < t1 - 1e-6; }), v.end());
+        }
+    }
     return A;
 }
 // 1.28: a silence stays silent: nothing starts in it, and nothing rings on into it (fills and lead-ins too). Until you

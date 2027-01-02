@@ -130,6 +130,7 @@ inline void outputsFromXml(const juce::XmlElement& o, Doc& d) {
             out.mix = juce::jlimit(0, kMixOuts - 1, e->getIntAttribute("mix", 0));
             out.octShift = juce::jlimit(-2, 2, e->getIntAttribute("octShift", 0)); out.lowNote = juce::jlimit(-1, 127, e->getIntAttribute("lowNote", -1)); out.highNote = juce::jlimit(-1, 127, e->getIntAttribute("highNote", -1));
             out.track = std8(e->getStringAttribute("track")); out.part = juce::jlimit(0, kParts - 1, e->getIntAttribute("part")); out.mapId = std8(e->getStringAttribute("map"));
+            if (out.mapId.rfind("gm-", 0) == 0 && out.part != bt::Bd && out.part != bt::Sn && out.part != bt::Cy) out.mapId.clear();   // 1.86.2: a drum's map on a pitched instrument (learned by mistake): its notes as written
             out.mute = e->getBoolAttribute("mute"); out.solo = e->getBoolAttribute("solo");
             { auto dn = splitNums(e->getStringAttribute("drums", "-1,-1,-1")); for (size_t k = 0; k < 3 && k < dn.size(); ++k) out.drumNotes[k] = (int) dn[k]; }
             out.maxVel = juce::jlimit(0, 127, e->getIntAttribute("maxVel", 0));

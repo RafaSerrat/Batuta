@@ -528,7 +528,9 @@ bool sharedWithLead(const Plan& plan, const Section& s, int p) {
 // articulation, octave, level, variations, your patterns, the mod wheel's range, the percussion) is let go. Who plays
 // (ensemble, small section, solo) stays: that's your orchestra, not the idea
 static void letGoOfChanges(Section& s) {
-    for (auto& c : s.cells) { const int players = c.players; c = Cell {}; c.players = players; }
+    // 1.86.2: an instrument you gave a job here (added it: a role of your own) keeps it when the section's idea changes.
+    // Before, choosing another rhythm let go of every change, and the horns you had just added were gone (Rafael, 2 Jan)
+    for (auto& c : s.cells) { if (c.role != Role::Auto && c.role != Role::Rest) continue; const int players = c.players; c = Cell {}; c.players = players; }
     s.var.fill(0); for (auto& v : s.varTried) v.clear(); s.varLock.fill(false);
     for (auto& pt : s.pattern) pt.clear();
     s.percCells.clear(); s.clashFix.clear(); s.clashTo.clear();
@@ -2188,8 +2190,10 @@ static void genPiano(Gen& g) {
         if (melody) continue;   // the melody comes after, from the song
         switch (c.figure) {
             case Figure::Alberti: case Figure::Sustain: case Figure::Swell: case Figure::Line: case Figure::Tremolo:
-                for (int k : rh) g.add(a, len, k, vel - 6);
-                if (c.figure == Figure::Sustain && len >= 4 && c.level >= 2) for (int k : rh) g.add(a + 2, len - 2, k, vel - 14);
+                // 1.86.2: a long chord is struck again halfway, and the first strike ends there: before, both rang on top of each other
+                // (the same keys twice at once, the long notes you saw on Piano 1: your report of 11:03)
+                if (c.figure == Figure::Sustain && len >= 4 && c.level >= 2) { for (int k : rh) { g.add(a, 2.0, k, vel - 6); g.add(a + 2, len - 2, k, vel - 14); } }
+                else for (int k : rh) g.add(a, len, k, vel - 6);
                 break;
             case Figure::Waltz: case Figure::March: {
                 const int beats = g.s.numAt(ch.bar);
@@ -2847,12 +2851,15 @@ static void applyPlayers(const Song& s, const Plan& plan, int si, std::array<Cel
         const auto& l = s.lines[(size_t) li];
         if (!l.on || l.player < 0 || l.player >= kParts || l.role == LineRole::Flourish) continue;
         if (!partOnAt(plan, si, l.player)) continue;   // 1.20: its instrument isn't in the ensemble here: the idea's players take the line
+        { const Role mine = sec.cells[(size_t) l.player].role;   // 1.86.2: you gave that instrument another job on its card here: the card wins
+          if (mine != Role::Auto && mine != Role::Rest && mine != Role::AsWritten) continue; }   // (your report of 11:10: the cello's new role did nothing)
         bool has = false; for (auto& n : l.notes) if (n.start >= t0 - 1e-6 && n.start < t1 - 1e-6) { has = true; break; }
         if (!has) continue;
         const bool solo = l.role == LineRole::Melody || l.role == LineRole::SecondVoice || l.role == LineRole::Counter || l.role == LineRole::Bass;
         if (solo) for (int q = 0; q < kParts; ++q) {
             if (q == l.player) continue;
             if (auto it = sec.orchOn.find(q); it != sec.orchOn.end() && it->second == 1) continue;   // 1.80: you switched it on in the Mixer: it plays its job with your voice (doubles it)
+            if (sec.cells[(size_t) q].role != Role::Auto && sec.cells[(size_t) q].role != Role::Rest) continue;   // 1.86.2: you gave it this job on its card: it doubles your line (your report of 10:56: the horn made Melody played nothing)
             const Role r = cells[(size_t) q].role;
             const bool same = (l.role == LineRole::Melody && r == Role::Melody) || (l.role == LineRole::SecondVoice && r == Role::SecondVoice)
                            || (l.role == LineRole::Counter && r == Role::Counter) || (l.role == LineRole::Bass && r == Role::Bass);

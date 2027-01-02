@@ -385,6 +385,13 @@ Doc playedDoc(const Doc& d) {
         const std::string keepName = x.plan.sections[(size_t) si].ownName;
         applyVoicesOnly(x, sec.startBar, sec.endBar, v, players, patterns, sec.ownAround, nullptr, &ids, &grids);
         x.plan.sections[(size_t) si].ownName = keepName;
+        {   // 1.86.2: the ensemble you chose for the section (after orchestrating) is who plays there: an instrument outside it rests,
+            // even one carrying a voice (its voice goes to the idea's players). Before, the voices kept the strings on in a Woodwind
+            // quintet (your report of 11:18)
+            auto& xs = x.plan.sections[(size_t) si];
+            if (xs.ensembleSec == -2) { xs.partOnSec = x.plan.partOn; xs.ensembleSec = -1; }
+            for (int p = 0; p < kParts; ++p) if (!partOnAt(d.plan, si, p)) xs.partOnSec[(size_t) p] = false;
+        }
     }
     x.song.keys = d.song.keys; x.song.chords = d.song.chords;   // the chords are your sketch's, not the patterns'
     return x;
@@ -514,8 +521,8 @@ void ideaTakesOver(Plan& pl, int si, int idea, int job) {
             for (int q : sc.orch[(size_t) k].players) if (std::find(gone.begin(), gone.end(), q) == gone.end()) gone.push_back(q);
             sc.orch[(size_t) k].players.clear();
         }
-        const auto mine = ideaParts(pl, idea);
-        for (auto& c : sc.orch) c.players.erase(std::remove_if(c.players.begin(), c.players.end(), [&] (int q) { return std::find(mine.begin(), mine.end(), q) != mine.end(); }), c.players.end());
+        // 1.86.2, your rule: the idea replaces only what does its job. The voices doing the other job keep every instrument they
+        // have (before, a rhythm idea took the melody voice's instruments away, and with them the melody: your report of 11:33)
         sc.ownAround = true;   // the idea plays around the voices you keep
         bool any = false; for (auto& c : sc.orch) any |= !c.players.empty();
         if (!any) unorchestrate(sc);

@@ -1759,7 +1759,8 @@ void BatutaProcessor::learnMap(int o, const std::string& mapId) {
     if (t.isEmpty()) return;
     patchSeen[(size_t) o] = t;
     if (!HostRack::patchKnown(t)) return;   // 1.14: "Kontakt" alone is every library: never remember a map for it
-    learned[t] = mapId;
+    learned[t + "|" + juce::String(outputAt(d, o).part)] = mapId;   // 1.86.2: per instrument: a plug-in that shows only its name ("BBC Symphony
+    // Orchestra") for every instrument taught the glockenspiel the bass drum's map (your report of 11:20: notes you didn't write)
     juce::XmlElement x("BatutaMaps");
     for (auto& [k, v] : learned) { auto* e = x.createNewChildElement("Patch"); e->setAttribute("loaded", k); e->setAttribute("map", juce::String(v)); }
     const auto f = learnedFile(); f.getParentDirectory().createDirectory(); x.writeTo(f);
@@ -1768,7 +1769,7 @@ void BatutaProcessor::checkHostedMaps() {
     if (!learnedRead) {
         learnedRead = true;
         if (auto x = juce::XmlDocument::parse(learnedFile())) for (auto* e : x->getChildIterator())
-            if (HostRack::patchKnown(e->getStringAttribute("loaded"))) learned[e->getStringAttribute("loaded")] = e->getStringAttribute("map").toStdString();   // 1.14: old choices for "Kontakt" alone are forgotten
+            if (HostRack::patchKnown(e->getStringAttribute("loaded").upToLastOccurrenceOf("|", false, false).isNotEmpty() ? e->getStringAttribute("loaded").upToLastOccurrenceOf("|", false, false) : e->getStringAttribute("loaded"))) learned[e->getStringAttribute("loaded")] = e->getStringAttribute("map").toStdString();   // 1.14: old choices for "Kontakt" alone are forgotten
     }
     for (int o = 0; o < std::min(outputCount(d), HostRack::kSlots); ++o) {
         if (!hostRack.loaded(o)) { patchSeen[(size_t) o].clear(); autoArtSet[(size_t) o] = false; continue; }
@@ -1789,8 +1790,11 @@ void BatutaProcessor::checkHostedMaps() {
         const auto& x = outputAt(d, o);
         std::string why, id;
         const bool known = HostRack::patchKnown(t);
-        const bool chosenBefore = known && learned.count(t) && bt::findMap(allMaps, learned[t]);
-        if (chosenBefore) { id = learned[t]; why = "the map you chose for it before"; }
+        const juce::String key = t + "|" + juce::String(x.part);
+        juce::String useKey = learned.count(key) ? key : juce::String();
+        // choices learned before 1.86.2 (one per plug-in, whatever the instrument) are not reused
+        const bool chosenBefore = known && useKey.isNotEmpty() && bt::findMap(allMaps, learned[useKey]);
+        if (chosenBefore) { id = learned[useKey]; why = "the map you chose for it before"; }
         else id = bt::suggestMap(allMaps, t.toStdString(), x.part, x.perc, &why);
         if (!chosenBefore) {   // 1.9.7: the plug-in's own articulation names come first when it shows them (the surest map there is)
             const auto pa = hostRack.articulationParam(o);

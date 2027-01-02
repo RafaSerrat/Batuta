@@ -1548,7 +1548,15 @@ private:
         proc.edit(juce::String(part(p).name) + " in " + (si == -2 ? juce::String("LIVE") : s8(proc.doc().plan.sections[(size_t) si].name)), [=] (Doc& d) {
             // 1.4.6: live plays what you just changed: the LIVE column, or the sections (the one at the cursor)
             if (si == -2) { f(d.plan.live.cells[(size_t) p]); d.plan.liveFollow = -1; if (d.plan.liveTarget == 1) d.plan.liveTarget = 2; }   // 1.69.1: a card you change in LIVE is heard (live was playing only the line you recorded into: your snare, 25 Nov 10:34)
-            else if (si >= 0 && si < (int) d.plan.sections.size()) { f(d.plan.sections[(size_t) si].cells[(size_t) p]); if (d.plan.liveFollow == -1) d.plan.liveFollow = -2; }
+            else if (si >= 0 && si < (int) d.plan.sections.size()) {
+                auto& sc = d.plan.sections[(size_t) si];
+                const Role before = sc.cells[(size_t) p].role;
+                f(sc.cells[(size_t) p]); if (d.plan.liveFollow == -1) d.plan.liveFollow = -2;
+                // 1.86.2: a new job for it here: the bars you had emptied or rewritten in its close-up for the old job go, so the new
+                // one is heard (your report of 10:58: the contrabass made Harmony stayed silent, its bars emptied before)
+                if (sc.cells[(size_t) p].role != before && sc.cells[(size_t) p].role != Role::Rest)
+                    d.plan.edits.erase(std::remove_if(d.plan.edits.begin(), d.plan.edits.end(), [&] (const BarEdit& e) { return e.part == p && e.bar >= sc.startBar && e.bar < sc.endBar; }), d.plan.edits.end());
+            }
             // 1.4.10: you gave a switched-off instrument (OFF) a job: it's on again
             const Cell& c = si == -2 ? d.plan.live.cells[(size_t) p] : d.plan.sections[(size_t) std::max(0, si)].cells[(size_t) p];
             if (p >= 0 && p < kParts && !d.plan.partOn[(size_t) p] && c.role != Role::Rest && c.role != Role::Auto && (si == -2 || si < (int) d.plan.sections.size())) {

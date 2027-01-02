@@ -2,7 +2,7 @@
 #   Batuta        the instrument on its own track
 # Logic first (Audio Units). The other DAWs come in step 7.
 cmake_minimum_required(VERSION 3.22)
-project(Batuta VERSION 1.86.1 LANGUAGES C CXX)
+project(Batuta VERSION 1.86.2 LANGUAGES C CXX)
 add_compile_definitions(BATUTA_VERSION="${PROJECT_VERSION}")   # 1.4.9: shown in both windows
 if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)   # 1.85: M_PI on Windows
