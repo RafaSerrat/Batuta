@@ -4003,7 +4003,7 @@ int main(int argc, char** argv) {
         if (rhy >= 0) {
             const int p = ideaParts(d.plan, rhy).front();
             sc.cells[(size_t) p].group = 1;   // it carries the melody
-            OrchCell c0; c0.players = {p}; sc.orch = {c0};
+            OrchCell c0; c0.players = {p}; sc.orch = {c0}; d.plan.orchVoices = std::max(d.plan.orchVoices, 1);
             ideaTakesOver(d.plan, 0, rhy, 1);
             bool kept = false; for (auto& c : d.plan.sections[0].orch) for (int q : c.players) kept |= q == p;
             check(kept, "1.86.2 Replace with a rhythm idea: " + std::string(part(p).name) + " keeps your melody");
