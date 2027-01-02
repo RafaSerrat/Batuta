@@ -3996,6 +3996,19 @@ int main(int argc, char** argv) {
             check(d.plan.editAt(Cb, sc.startBar) != nullptr, "1.84.6 the other instruments keep theirs");
         }
     }
+    {   // 1.86.2: a rhythm idea chosen with Replace never takes your melody voice's instrument (report of 2 Jan 11:33)
+        Doc d = demoDoc(0);
+        Section& sc = d.plan.sections[0];
+        int rhy = -1; for (int i = 0; i < ideaCount(d.plan); ++i) if (ideaKind(ideaAt(d.plan, i)) == 1 && i != sc.idea && !ideaParts(d.plan, i).empty()) { rhy = i; break; }
+        if (rhy >= 0) {
+            const int p = ideaParts(d.plan, rhy).front();
+            sc.cells[(size_t) p].group = 1;   // it carries the melody
+            OrchCell c0; c0.players = {p}; sc.orch = {c0};
+            ideaTakesOver(d.plan, 0, rhy, 1);
+            bool kept = false; for (auto& c : d.plan.sections[0].orch) for (int q : c.players) kept |= q == p;
+            check(kept, "1.86.2 Replace with a rhythm idea: " + std::string(part(p).name) + " keeps your melody");
+        }
+    }
     {   // 1.84.7: a new rhythm idea (ideas only) replaces your notes from the old rhythm; the melody's bars stay (report of 20 Dec 21:13)
         Doc d = demoDoc(0);
         Section& sc = d.plan.sections[0];

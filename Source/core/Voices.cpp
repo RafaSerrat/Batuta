@@ -516,13 +516,21 @@ void ideaTakesOver(Plan& pl, int si, int idea, int job) {
     std::vector<int> gone = ideaParts(pl, idea);
     if (job == 1) gone.erase(std::remove_if(gone.begin(), gone.end(), [&] (int q) { return std::find(mel0.begin(), mel0.end(), q) != mel0.end(); }), gone.end());
     for (int q : keptJob) if (std::find(gone.begin(), gone.end(), q) == gone.end()) gone.push_back(q);
+    const auto melVoices = voicesDoing(pl, si, 2);
     if (!sc.orch.empty()) {
         for (int k : voicesDoing(pl, si, job)) if (k < (int) sc.orch.size()) {
             for (int q : sc.orch[(size_t) k].players) if (std::find(gone.begin(), gone.end(), q) == gone.end()) gone.push_back(q);
             sc.orch[(size_t) k].players.clear();
         }
-        // 1.86.2, your rule: the idea replaces only what does its job. The voices doing the other job keep every instrument they
-        // have (before, a rhythm idea took the melody voice's instruments away, and with them the melody: your report of 11:33)
+        // 1.86.2, your rule: the idea replaces only what does its job. A rhythm idea never takes an instrument from your melody
+        // voice (before, it took them, and the melody went with them: your report of 11:33). A melody idea still brings its own
+        // instruments out of your other voices, so the melody it plays is heard
+        const auto mine = ideaParts(pl, idea);
+        for (int k = 0; k < (int) sc.orch.size(); ++k) {
+            if (job == 1 && std::find(melVoices.begin(), melVoices.end(), k) != melVoices.end()) continue;
+            auto& c = sc.orch[(size_t) k];
+            c.players.erase(std::remove_if(c.players.begin(), c.players.end(), [&] (int q) { return std::find(mine.begin(), mine.end(), q) != mine.end(); }), c.players.end());
+        }
         sc.ownAround = true;   // the idea plays around the voices you keep
         bool any = false; for (auto& c : sc.orch) any |= !c.players.empty();
         if (!any) unorchestrate(sc);
