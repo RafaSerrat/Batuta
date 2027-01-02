@@ -70,6 +70,24 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
+    if (const char* pb = std::getenv("BATUTA_PAINTBENCH")) {   // 1.86.2: how long one paint of the editor takes with a report's song
+        const auto text = juce::File(pb).loadFileAsString();
+        const int a0 = text.indexOf("THE DOCUMENT"), a1 = text.indexOf("\nREPLAY ");
+        auto xml = juce::XmlDocument::parse(text.substring(text.indexOf(a0, "\n") + 1, a1));
+        if (xml) { juce::MemoryBlock mb; juce::AudioProcessor::copyXmlToBinary(*xml, mb); proc->setStateInformation(mb.getData(), (int) mb.getSize()); }
+        PH ph0; proc->setPlayHead(&ph0); proc->prepareToPlay(48000, 512);
+        std::unique_ptr<BatutaEditor> ed0((BatutaEditor*) proc->createEditor()); ed0->setSize(BatutaEditor::W, BatutaEditor::H);
+        ed0->showTab(2);
+        if (auto* v = ed0->auditView(0)) { if (std::getenv("BATUTA_PBORCH")) v->auditSet("orchview", 1); v->auditSet("curves", 1); v->auditSet("tempo", 1); }
+        for (int k = 0; k < 3; ++k) juce::MessageManager::getInstance()->runDispatchLoopUntil(200);
+        for (int k = 0; k < 8; ++k) {
+            if (k >= 2) if (auto* v = ed0->auditView(0)) v->auditSet("zoomby", k % 2 ? 80 : 125);
+            const double t0 = juce::Time::getMillisecondCounterHiRes();
+            auto im = ed0->createComponentSnapshot(ed0->getLocalBounds(), true, 1.0f);
+            std::printf("paint %d: %.1f ms\n", k, juce::Time::getMillisecondCounterHiRes() - t0);
+        }
+        return 0;
+    }
     if (argc > 2) { juce::String msg; proc->openFile(juce::File(argv[2]), msg); std::printf("%s\n", msg.toRawUTF8()); }
     PH ph; proc->setPlayHead(&ph); proc->prepareToPlay(48000, 512);
     juce::AudioBuffer<float> a(2, 512); juce::MidiBuffer m;

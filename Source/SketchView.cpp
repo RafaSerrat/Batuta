@@ -2684,6 +2684,7 @@ private:
         }
         if (k == "curves") { ed.showCurves = v != 0; repaint(); }   // 1.83
         if (k == "tempo") { ed.showTempo = v != 0; repaint(); }
+        if (k == "zoomby") { tl::zoom(tm, proc.doc().song, v / 100.0, tm.start + tm.len / 2); repaint(); }   // 1.86.2: the paint timing check
         if (k == "bigcurve") { bigCurve = v; repaint(); }
         if (k == "openbar") { openAtBar = v; }   // 1.83: the next "openrow" opens at this bar (a card's Close-up)
         if (k == "openrow") { orchView = true; const auto& sg = proc.doc().song; if (openAtBar >= 0 && openAtBar < sg.bars) openRow(v, sg.barStart(openAtBar) + 1e-6); else openRow(v); openAtBar = -1;

@@ -1134,7 +1134,13 @@ void BatutaProcessor::timerCallback() {
     {   // 1.86: the copy for DAWs that save from another thread: 2 s after the last change (not on a clock: asking big
         // instruments for their patch can take a moment, so never while nothing changed)
         const auto nowMs = juce::Time::getMillisecondCounter();
-        if ((editSerial != stateCacheSerial && nowMs - lastEditMs > 2000) || stateCacheMs == 0) refreshStateCache();
+        {   // 1.86.2: when the instruments may have changed
+            bool win = false; for (int o = 0; o < HostRack::kSlots; ++o) win |= hostRack.windowOpen(o);
+            const int cnt = hostRack.count();
+            if (cnt != rackSeenCount || (rackSeenWindow && !win)) rackDirty = true;
+            rackSeenCount = cnt; rackSeenWindow = win;
+        }
+        if ((editSerial != stateCacheSerial && nowMs - lastEditMs > 2000) || stateCacheMs == 0 || (rackDirty && nowMs - stateCacheMs > 5000)) refreshStateCache();
     }
     refreshSecondTracks();   // 1.71.2: no more second tracks claimed by a Batuta Link
     hostRack.markShared(shared);   // 1.5: the Links of outputs played inside Batuta stay quiet
@@ -1784,7 +1790,7 @@ void BatutaProcessor::checkHostedMaps() {
         const auto t = hostRack.patchText(o);
         const bool first = patchSeen[(size_t) o].isEmpty();
         if (t == patchSeen[(size_t) o]) continue;
-        patchSeen[(size_t) o] = t;
+        patchSeen[(size_t) o] = t; rackDirty = true;
         if (first && !patchFresh[(size_t) o]) continue;   // a project opening: its maps are already chosen
         patchFresh[(size_t) o] = false;
         const auto& x = outputAt(d, o);
@@ -2878,7 +2884,9 @@ void BatutaProcessor::getStateInformation(juce::MemoryBlock& dest) {
         return;
     }
     syncKnobs();   // 1.86: a knob the DAW set a moment ago is in the song before it's saved
-    auto x = stateXml(true);
+    auto x = stateXml(false);
+    rackCache = hostRack.count() > 0 ? hostRack.toXml() : nullptr; rackDirty = false;   // 1.86.2: a real save asks them all
+    if (rackCache != nullptr) x->addChildElement(new juce::XmlElement(*rackCache));
     stateSavedAt = juce::Time::currentTimeMillis();   // 1.69.15: what the DAW has from now on
     x->setAttribute("savedAt", juce::String(stateSavedAt));
     copyXmlToBinary(*x, dest);
@@ -2886,7 +2894,15 @@ void BatutaProcessor::getStateInformation(juce::MemoryBlock& dest) {
     stateCacheSerial = editSerial; stateCacheMs = juce::Time::getMillisecondCounter();
 }
 void BatutaProcessor::refreshStateCache() {   // 1.86: on the message thread, after changes
-    auto x = stateXml(true);
+    // 1.86.2: the instruments' patches are asked for only when they may have changed (one loaded or removed, a plug-in window
+    // closed, a patch read as new). Asking 50 BBC or Kontakt instruments after every edit froze Batuta and broke the sound
+    // (your report of 11:06). Everything else in the song is copied after each change, as before
+    if (rackDirty || rackCache == nullptr) {
+        rackCache = hostRack.count() > 0 ? hostRack.toXml() : nullptr;
+        rackDirty = false;
+    }
+    auto x = stateXml(false);
+    if (rackCache != nullptr) x->addChildElement(new juce::XmlElement(*rackCache));
     x->setAttribute("savedAt", juce::String(juce::Time::currentTimeMillis()));
     juce::MemoryBlock mb; copyXmlToBinary(*x, mb);
     { const juce::SpinLock::ScopedLockType sl(stateCacheLock); stateCache = std::move(mb); }

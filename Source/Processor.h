@@ -269,6 +269,7 @@ private:
     // 1.69.15: the safety net
     juce::String recId = juce::Uuid().toString();
     // 1.86: the song for a DAW that asks from another thread (autosave, pluginval): a copy made on the message thread
+    std::unique_ptr<juce::XmlElement> rackCache; bool rackDirty = true; int rackSeenCount = -1; bool rackSeenWindow = false;   // 1.86.2
     juce::SpinLock stateCacheLock; juce::MemoryBlock stateCache; uint64_t stateCacheSerial = ~(uint64_t) 0; juce::uint32 stateCacheMs = 0;
     void refreshStateCache();
     juce::int64 stateSavedAt = 0;                 // when the DAW last asked for the song (0: never, a new Batuta)
